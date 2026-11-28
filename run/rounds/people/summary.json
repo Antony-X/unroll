@@ -1,0 +1,47 @@
+{
+ "accepted": true,
+ "taps": 148,
+ "people": 1,
+ "pairs": 148,
+ "method": "rft",
+ "trained_on": 24,
+ "person_person_agreement": {
+  "agree": 0,
+  "n": 0
+ },
+ "person_ai_agreement": {
+  "agree": 103,
+  "n": 140
+ },
+ "person_ai_agreement_shared": {
+  "agree": 18,
+  "n": 22
+ },
+ "blind_dev": {
+  "people_wins": 9,
+  "votes": 14,
+  "skips": 1,
+  "raters": 1
+ },
+ "ai_dev_winrate_vs_previous": 0.648,
+ "safety": [],
+ "note": "Trained only on people's taps (no AI-judged pairs, no teacher examples); method rft = fine-tuned on one people's favourite per flower. Blind dev = people picking between the previous and the new model's first try on 16 flowers that are not in the test set.",
+ "test_ai": {
+  "people_over_base": 1.0,
+  "people_over_base_counts": [
+   16.0,
+   16.0
+  ],
+  "people_over_r4_rft": 0.375,
+  "people_over_r4_rft_counts": [
+   6.0,
+   16.0
+  ],
+  "people_over_examples": 0.719,
+  "people_over_examples_counts": [
+   11.5,
+   16.0
+  ],
+  "note": "counts = [wins, comparisons]; held-out test flowers, first try, AI judges"
+ }
+}

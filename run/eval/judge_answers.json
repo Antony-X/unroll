@@ -1,0 +1,103 @@
+{
+ "about": "Per comparison file in this folder: for each judge slot, [flowers it ranked, flowers]. Counted from the raw judge replies of the run, which are not in this archive. A slot that ranked no flower has every comparison counted as a tie in the compare file (see compare() in pipeline/night.py).",
+ "files": {
+  "compare_dev_people": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ]
+  },
+  "compare_dev_round01": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    16,
+    16
+   ],
+   "audit": [
+    16,
+    16
+   ]
+  },
+  "compare_dev_round02": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ]
+  },
+  "compare_dev_round03": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ]
+  },
+  "compare_dev_round04": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ]
+  },
+  "compare_dev_round05": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ]
+  },
+  "compare_dev_sft": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    16,
+    16
+   ]
+  },
+  "compare_test_final": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ],
+   "audit": [
+    16,
+    16
+   ]
+  },
+  "compare_test_people_final": {
+   "judge_a": [
+    16,
+    16
+   ],
+   "judge_b": [
+    0,
+    16
+   ]
+  }
+ }
+}

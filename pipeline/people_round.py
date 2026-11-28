@@ -355,6 +355,8 @@ def stage_gate(st):
     man = json.loads(man_p.read_text(encoding="utf-8"))
     man["people"] = people_info
     man_p.write_text(json.dumps(man, indent=1), encoding="utf-8")
+    # the same record next to the round, without taps or rater ids, for the archive and report.py
+    (POOL / "summary.json").write_text(json.dumps(people_info, indent=1), encoding="utf-8")
     print(json.dumps(people_info, indent=1))
 
 

@@ -20,6 +20,8 @@ dev and test = 16 held-out flowers x 2 tries each (seed 0 and 1, no picking).
 
 ## 2. Practice rounds
 
+The gate after each round (pipeline/night.py): keep the new checkpoint only if the AI judges prefer it in at least half of the dev comparisons against the current one (16 dev flowers x 2 tries x 2 tries = 64; a tie counts half), keeps at least 90% of the current one's dev valid rate, and has a median length of at most 2800 tokens.
+
 | round | valid paintings | RFT winners | pairs (fresh) | decision (last logged) |
 |---|---|---|---|---|
 | 1 | 195/224 (0.87) | 35 | 55 (41) | round 1: accept r1_rft (dev win rate vs sft_e3 = 0.711). |
@@ -28,9 +30,11 @@ dev and test = 16 held-out flowers x 2 tries each (seed 0 and 1, no picking).
 | 4 | 213/224 (0.95) | 33 | 91 (55) | round 4: accept r4_rft (dev win rate vs r2_rft = 0.516). |
 | 5 | 204/224 (0.91) | 29 | 84 (50) | round 5: ROLLBACK r5_rft (dev win rate vs policy 0.445 < 0.5); policy stays r4_rft. |
 
-## 3. Head-to-head on dev (judges see both checkpoints' paintings of a flower together)
+## 3. Head-to-head comparisons
 
-**compare_dev_sft** (wins / comparisons; a tie counts 0.5)
+Each file ranks the named checkpoints' paintings of a flower together. The consensus is 0.5 x mean(judge A's two rankings) + 0.5 x judge B's ranking, or judge A alone where judge B gave none. "no answer" marks a judge slot that ranked none of the flowers in that file (eval/judge_answers.json): compare() counts each of its comparisons as a tie, so its raw count would read exactly half. Judge B stopped answering after round 1. The archive names the judge slots, not the models behind them.
+
+**compare_dev_sft** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
 
 | pair | consensus | judge_a | judge_b |
 |---|---|---|---|
@@ -39,7 +43,7 @@ dev and test = 16 held-out flowers x 2 tries each (seed 0 and 1, no picking).
 | sft_e3 over base | 59.5/64 (0.93) | 60/64 (0.94) | 59/64 (0.92) |
 | sft_e3 over sft_e2 | 36.5/64 (0.57) | 33.5/64 (0.52) | 35.5/64 (0.55) |
 
-**compare_dev_round01** (wins / comparisons; a tie counts 0.5)
+**compare_dev_round01** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
 
 | pair | audit | consensus | judge_a | judge_b |
 |---|---|---|---|---|
@@ -50,75 +54,75 @@ dev and test = 16 held-out flowers x 2 tries each (seed 0 and 1, no picking).
 | sft_e3 over r1_rft | 18/64 (0.28) | 18.5/64 (0.29) | 19.5/64 (0.30) | 19/64 (0.30) |
 | sft_e3 over r1_rpo | 27/64 (0.42) | 29.5/64 (0.46) | 29.5/64 (0.46) | 29/64 (0.45) |
 
-**compare_dev_round02** (wins / comparisons; a tie counts 0.5)
+**compare_dev_round02** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
 
 | pair | consensus | judge_a | judge_b |
 |---|---|---|---|
-| r1_rft over r2_rft | 26/64 (0.41) | 26/64 (0.41) | 32/64 (0.50) |
-| r2_rft over r1_rft | 38/64 (0.59) | 38/64 (0.59) | 32/64 (0.50) |
+| r1_rft over r2_rft | 26/64 (0.41) | 26/64 (0.41) | no answer |
+| r2_rft over r1_rft | 38/64 (0.59) | 38/64 (0.59) | no answer |
 
-**compare_dev_round03** (wins / comparisons; a tie counts 0.5)
-
-| pair | consensus | judge_a | judge_b |
-|---|---|---|---|
-| r2_rft over r3_rft | 35.5/64 (0.55) | 35.5/64 (0.55) | 32/64 (0.50) |
-| r3_rft over r2_rft | 28.5/64 (0.45) | 28.5/64 (0.45) | 32/64 (0.50) |
-
-**compare_dev_round04** (wins / comparisons; a tie counts 0.5)
+**compare_dev_round03** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
 
 | pair | consensus | judge_a | judge_b |
 |---|---|---|---|
-| r2_rft over r4_rft | 31/64 (0.48) | 31/64 (0.48) | 32/64 (0.50) |
-| r4_rft over r2_rft | 33/64 (0.52) | 33/64 (0.52) | 32/64 (0.50) |
+| r2_rft over r3_rft | 35.5/64 (0.55) | 35.5/64 (0.55) | no answer |
+| r3_rft over r2_rft | 28.5/64 (0.45) | 28.5/64 (0.45) | no answer |
 
-**compare_dev_round05** (wins / comparisons; a tie counts 0.5)
+**compare_dev_round04** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
 
 | pair | consensus | judge_a | judge_b |
 |---|---|---|---|
-| r4_rft over r5_rft | 35.5/64 (0.55) | 35.5/64 (0.55) | 32/64 (0.50) |
-| r5_rft over r4_rft | 28.5/64 (0.45) | 28.5/64 (0.45) | 32/64 (0.50) |
+| r2_rft over r4_rft | 31/64 (0.48) | 31/64 (0.48) | no answer |
+| r4_rft over r2_rft | 33/64 (0.52) | 33/64 (0.52) | no answer |
 
-**compare_test_final** (wins / comparisons; a tie counts 0.5)
+**compare_dev_round05** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
+
+| pair | consensus | judge_a | judge_b |
+|---|---|---|---|
+| r4_rft over r5_rft | 35.5/64 (0.55) | 35.5/64 (0.55) | no answer |
+| r5_rft over r4_rft | 28.5/64 (0.45) | 28.5/64 (0.45) | no answer |
+
+**compare_test_final** (held-out test flowers, first try; wins / comparisons; a tie counts 0.5)
 
 | pair | audit | consensus | judge_a | judge_b |
 |---|---|---|---|---|
-| r1_rft over base | 15/16 (0.94) | 15/16 (0.94) | 15/16 (0.94) | 8/16 (0.50) |
-| r1_rft over r2_rft | 7/16 (0.44) | 7/16 (0.44) | 7/16 (0.44) | 8/16 (0.50) |
-| r1_rft over r4_rft | 5/16 (0.31) | 5.5/16 (0.34) | 5.5/16 (0.34) | 8/16 (0.50) |
-| r1_rft over sft_e3 | 8/16 (0.50) | 8/16 (0.50) | 8/16 (0.50) | 8/16 (0.50) |
-| r2_rft over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 15.5/16 (0.97) | 8/16 (0.50) |
-| r2_rft over r1_rft | 9/16 (0.56) | 9/16 (0.56) | 9/16 (0.56) | 8/16 (0.50) |
-| r2_rft over r4_rft | 8/16 (0.50) | 6/16 (0.38) | 6/16 (0.38) | 8/16 (0.50) |
-| r2_rft over sft_e3 | 9/16 (0.56) | 9/16 (0.56) | 9/16 (0.56) | 8/16 (0.50) |
-| r4_rft over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 15.5/16 (0.97) | 8/16 (0.50) |
-| r4_rft over r1_rft | 11/16 (0.69) | 10.5/16 (0.66) | 10.5/16 (0.66) | 8/16 (0.50) |
-| r4_rft over r2_rft | 8/16 (0.50) | 10/16 (0.62) | 10/16 (0.62) | 8/16 (0.50) |
-| r4_rft over sft_e3 | 11/16 (0.69) | 10/16 (0.62) | 10/16 (0.62) | 8/16 (0.50) |
-| sft_e3 over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 15.5/16 (0.97) | 8/16 (0.50) |
-| sft_e3 over r1_rft | 8/16 (0.50) | 8/16 (0.50) | 8/16 (0.50) | 8/16 (0.50) |
-| sft_e3 over r2_rft | 7/16 (0.44) | 7/16 (0.44) | 7/16 (0.44) | 8/16 (0.50) |
-| sft_e3 over r4_rft | 5/16 (0.31) | 6/16 (0.38) | 6/16 (0.38) | 8/16 (0.50) |
+| r1_rft over base | 15/16 (0.94) | 15/16 (0.94) | 15/16 (0.94) | no answer |
+| r1_rft over r2_rft | 7/16 (0.44) | 7/16 (0.44) | 7/16 (0.44) | no answer |
+| r1_rft over r4_rft | 5/16 (0.31) | 5.5/16 (0.34) | 5.5/16 (0.34) | no answer |
+| r1_rft over sft_e3 | 8/16 (0.50) | 8/16 (0.50) | 8/16 (0.50) | no answer |
+| r2_rft over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 15.5/16 (0.97) | no answer |
+| r2_rft over r1_rft | 9/16 (0.56) | 9/16 (0.56) | 9/16 (0.56) | no answer |
+| r2_rft over r4_rft | 8/16 (0.50) | 6/16 (0.38) | 6/16 (0.38) | no answer |
+| r2_rft over sft_e3 | 9/16 (0.56) | 9/16 (0.56) | 9/16 (0.56) | no answer |
+| r4_rft over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 15.5/16 (0.97) | no answer |
+| r4_rft over r1_rft | 11/16 (0.69) | 10.5/16 (0.66) | 10.5/16 (0.66) | no answer |
+| r4_rft over r2_rft | 8/16 (0.50) | 10/16 (0.62) | 10/16 (0.62) | no answer |
+| r4_rft over sft_e3 | 11/16 (0.69) | 10/16 (0.62) | 10/16 (0.62) | no answer |
+| sft_e3 over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 15.5/16 (0.97) | no answer |
+| sft_e3 over r1_rft | 8/16 (0.50) | 8/16 (0.50) | 8/16 (0.50) | no answer |
+| sft_e3 over r2_rft | 7/16 (0.44) | 7/16 (0.44) | 7/16 (0.44) | no answer |
+| sft_e3 over r4_rft | 5/16 (0.31) | 6/16 (0.38) | 6/16 (0.38) | no answer |
 
-**compare_dev_people** (wins / comparisons; a tie counts 0.5)
-
-| pair | consensus | judge_a | judge_b |
-|---|---|---|---|
-| people over r4_rft | 41.5/64 (0.65) | 41.5/64 (0.65) | 32/64 (0.50) |
-| r4_rft over people | 22.5/64 (0.35) | 22.5/64 (0.35) | 32/64 (0.50) |
-
-**compare_test_people_final** (wins / comparisons; a tie counts 0.5)
+**compare_dev_people** (dev flowers, two tries each; wins / comparisons; a tie counts 0.5)
 
 | pair | consensus | judge_a | judge_b |
 |---|---|---|---|
-| people over base | 16/16 (1.00) | 16/16 (1.00) | 8/16 (0.50) |
-| people over r4_rft | 6/16 (0.38) | 6/16 (0.38) | 8/16 (0.50) |
-| people over sft_e3 | 11.5/16 (0.72) | 11.5/16 (0.72) | 8/16 (0.50) |
-| r4_rft over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 8/16 (0.50) |
-| r4_rft over people | 10/16 (0.62) | 10/16 (0.62) | 8/16 (0.50) |
-| r4_rft over sft_e3 | 11.5/16 (0.72) | 11.5/16 (0.72) | 8/16 (0.50) |
-| sft_e3 over base | 15.5/16 (0.97) | 15.5/16 (0.97) | 8/16 (0.50) |
-| sft_e3 over people | 4.5/16 (0.28) | 4.5/16 (0.28) | 8/16 (0.50) |
-| sft_e3 over r4_rft | 4.5/16 (0.28) | 4.5/16 (0.28) | 8/16 (0.50) |
+| people over r4_rft | 41.5/64 (0.65) | 41.5/64 (0.65) | no answer |
+| r4_rft over people | 22.5/64 (0.35) | 22.5/64 (0.35) | no answer |
+
+**compare_test_people_final** (held-out test flowers, first try; wins / comparisons; a tie counts 0.5)
+
+| pair | consensus | judge_a | judge_b |
+|---|---|---|---|
+| people over base | 16/16 (1.00) | 16/16 (1.00) | no answer |
+| people over r4_rft | 6/16 (0.38) | 6/16 (0.38) | no answer |
+| people over sft_e3 | 11.5/16 (0.72) | 11.5/16 (0.72) | no answer |
+| r4_rft over base | 15.5/16 (0.97) | 15.5/16 (0.97) | no answer |
+| r4_rft over people | 10/16 (0.62) | 10/16 (0.62) | no answer |
+| r4_rft over sft_e3 | 11.5/16 (0.72) | 11.5/16 (0.72) | no answer |
+| sft_e3 over base | 15.5/16 (0.97) | 15.5/16 (0.97) | no answer |
+| sft_e3 over people | 4.5/16 (0.28) | 4.5/16 (0.28) | no answer |
+| sft_e3 over r4_rft | 4.5/16 (0.28) | 4.5/16 (0.28) | no answer |
 
 ## 4. Final curve on test
 
@@ -141,4 +145,23 @@ dev and test = 16 held-out flowers x 2 tries each (seed 0 and 1, no picking).
 
 ## 5. People's round
 
-(no taps checked yet)
+From `rounds/people/summary.json` (the gate's own record, written by pipeline/people_round.py):
+
+| | |
+|---|---|
+| taps used for training | 148 by 1 person (148 distinct pairs) |
+| training data | 24 paintings, the people's favourite of each flower (method rft: fine-tuned on them) |
+| AI judges agree with the people's pick | 103/140 (0.74) of the pairs they ranked apart |
+| gate 1, safety (dev valid rate drops by at most 2 of 32; AI judges' dev win rate >= 0.375) | passed; AI dev win rate over the previous model 0.648 |
+| gate 2, blind picks on the 16 dev flowers (keep at >= 0.5 of at least 8 picks) | 9 of 14 for the new model (1 skip) by 1 rater |
+| decision | accepted |
+| held-out test flowers, first try, judge_a: over the previous model (r4_rft) | 6/16 (0.38) |
+| held-out test flowers, first try, judge_a: over base | 16/16 (1.00) |
+| held-out test flowers, first try, judge_a: over the examples-only stage | 11.5/16 (0.72) |
+
+The people's round in the night log:
+
+- `07:59:03` people pool ready: 130/144 valid, 24 flowers tappable, 0 with a near-duplicate pair (policy r4_rft).
+- `12:21:38` people round: RFT on 24 people's favourites (one per flower; #1 by regularised Bradley-Terry, >= 2 wins and >= 2/3 of its comparisons; from 148 taps by 1 people; no AI-judged or teacher data), from r4_rft: --lr 1.5e-5 --epochs 2 --accum 4 --warmup 0.15 --wd 0.01 --clip 1.0 --max_len 4608 (q04).
+- `12:35:05` people round: candidate dev valid 1.00 (policy 0.91), AI dev win rate vs policy 0.648; safety PASSED.
+- `12:53:19` people round gate: blind dev 9/14 for the new model, safety ok -> ACCEPT.

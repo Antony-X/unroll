@@ -1,9 +1,10 @@
 # The practice loop
 
-This is the code behind our overnight prototype. AI judges stood in for people during the practice rounds. Our team
-voted in a separate training round using the local tap server. The public copy uses plug-in judge commands and adds a
-read-only `GET /api/results` endpoint and a `--host` flag to the tap server. Run data defaults to `run/` and can be
-redirected with `UNROLL_RUN_DIR`.
+This is the code behind our overnight prototype. AI judges stood in for people during the five practice rounds. Then
+one team member voted in a separate round on the local tap server (148 taps), and the model trained on those picks;
+see [the people's round](#the-peoples-round) for what that did and did not show. The public copy uses plug-in judge
+commands and adds a read-only `GET /api/results` endpoint and a `--host` flag to the tap server. Run data defaults to
+`run/` and can be redirected with `UNROLL_RUN_DIR`.
 
 ```
 make_prompts.py   the three prompt splits: 96 train, 16 dev, 16 test; a species never repeats across splits
@@ -30,16 +31,44 @@ smoke9b.py, download_model.py    pre-flight speed and memory checks, model downl
 3. The judges rank the valid tries of each flower. In the product these ranks come from people's taps.
 4. The best tries become training data (RFT; round 1 compared RFT with RPO on the same tries and kept RFT).
 5. The new model paints the 16 dev flowers. It is kept only if it wins at least half of the side-by-side comparisons
-   against the current model (and passes the other checks in `night.py`); otherwise the run rolls back (rounds 3 and 5
-   of our run).
+   against the current model (and passes the other checks in `night.py`); otherwise the run rolls back.
+
+That check is small. Each side paints every dev flower twice, so a decision rests on 64 comparisons
+(16 flowers x 2 x 2, a tie counting half), and from round 2 on only judge A answered. Our run kept rounds 1, 2 and 4
+(win rates 0.711, 0.594 and 0.516) and rolled back rounds 3 and 5 (0.445 each). One standard error at n = 64 is about
+0.06, and more in practice because the four comparisons of a flower share paintings, so 0.445 and 0.516 are both
+within noise of 0.5. The check guards against a clearly worse update; it cannot tell a small gain from a small loss.
 
 ## Judges
 
 `judge.py` calls one command per judge slot: `UNROLL_JUDGE_A` (called twice, in two random orders), `UNROLL_JUDGE_B`
 (once) and `UNROLL_JUDGE_AUDIT` (an audit judge used only for reporting, never for picks). Our run used vision-language
-models through their command-line tools. Each command gets the rubric on stdin and the labelled images as arguments,
-and prints a JSON ranking. The consensus is 0.5 x mean(judge A ranks) + 0.5 x judge B rank. In our run judge B stopped
-answering from round 2 on; from then on a judge-A-only rule picked the winners (logged in `run/logs/night.log`).
+models through their command-line tools; the archive names the slots, not the models. Each command gets the rubric on
+stdin and the labelled images as arguments, and prints a JSON ranking. The consensus is 0.5 x mean(judge A ranks) +
+0.5 x judge B rank. In our run judge B stopped answering from round 2 on: from then on a judge-A-only rule picked the
+winners (logged in `run/logs/night.log`), and the consensus in every later comparison is judge A alone
+(`run/eval/judge_answers.json` counts which slot ranked which comparison).
+
+## The people's round
+
+`people_round.py` and `tap_server.py`, after the five practice rounds (records: `run/rounds/people/summary.json`,
+`run/logs/night.log`, `run/eval/compare_*_people*.json`):
+
+1. The accepted model (round 4) painted 24 practice flowers 6 times each; 130 of the 144 tries were valid.
+2. One team member made 148 taps on the phone page, one per pair of paintings. The AI judges' ranking agreed with
+   their pick on 103 of the 140 pairs they ranked apart.
+3. Training used only those taps: for each flower, the painting the taps preferred (Bradley-Terry), 24 in all.
+4. Gate 1, safety: valid paintings on dev 32 of 32 (the previous model 29 of 32); the AI judge preferred the new model
+   in 41.5 of 64 dev comparisons. Passed.
+5. Gate 2, blind picks: the same person picked between the previous and the new model's first try on the dev flowers,
+   not knowing which was which. 9 of 14 picks went to the new model (1 skip), over the 0.5 bar, so it was accepted.
+   With 14 picks, 9 or more for one side happens about one time in five by chance (one-sided binomial p = 0.21).
+6. On the 16 held-out test flowers (first try, AI judge A), the previous model came out ahead of the new one 10 to 6
+   (a tie counts half). The new model beat the base model 16 to 0, and the examples-only stage 11.5 to 4.5.
+
+So the people's round shows the loop working end to end on real taps, with one rater. It does not show that people's
+taps made the model better: the blind gate is one person and small, and the held-out AI comparison points the other
+way. Telling those apart needs more raters and more flowers.
 
 ## Not included
 
