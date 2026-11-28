@@ -27,6 +27,7 @@ import sqlite3
 import sys
 import threading
 import time
+import traceback
 from base64 import b64encode
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -454,7 +455,7 @@ class Service:
             if rows or left <= 0 or summary["status"] == "complete":
                 break
             with self.changed:
-                self.changed.wait_for(lambda: self.version != seen, timeout=left)
+                self.changed.wait_for(lambda seen=seen: self.version != seen, timeout=left)
         page = [self._vote_json(r) for r in rows[:limit]]
         return {"votes": page, "next_after": page[-1]["seq"] if page else after, "has_more": len(rows) > limit,
                 "status": summary["status"], "votes_total": summary["votes"]}
@@ -522,7 +523,7 @@ class Service:
         if idem is not None and (len(idem) > 128 or not idem.strip()):
             raise Problem(400, "invalid_request", "Idempotency-Key: 1 to 128 characters")
         with self.lock:
-            job = self._job(jid)
+            self._job(jid)
             if not isinstance(pid, str) or self.db.execute("SELECT 1 FROM pairs WHERE job = ? AND id = ?",
                                                            (jid, pid)).fetchone() is None:
                 raise Problem(404, "pair_not_found", f"pair_id: job {jid} has no pair {pid!r}")
@@ -668,7 +669,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             self.close_connection = True
         except Exception as e:     # a bug: say so plainly, keep serving
-            sys.stderr.write(f"unroll serve: internal error on {method} {path}: {e!r}\n")
+            sys.stderr.write(f"unroll serve: internal error on {method} {path}: {e!r}\n{traceback.format_exc()}")
             self._json(500, Problem(500, "internal", "the server failed on this request; see its console").body())
 
     def _dispatch(self, method: str, path: str, q: dict[str, str]) -> None:

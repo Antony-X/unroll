@@ -6,7 +6,7 @@ Every error the client raises is an :class:`UnrollError`, so ``except unroll.Unr
       NetworkError            the server could not be reached, or the connection failed or timed out
       WaitTimeout             Job.wait() or Job.stream() ran out of time (also a built-in TimeoutError)
       APIError                the server answered with an error (status, code and message from its JSON body)
-          InvalidRequestError     400, 413, 415, 422: the request itself is wrong (the message says what)
+          InvalidRequestError     400, 405, 411, 413, 415, 422: the request itself is wrong (the message says what)
           AuthenticationError     401: no API key, or an unknown one
           PermissionDeniedError   403
           NotFoundError           404, 410: no such job (or it expired, or it was deleted), pair or route
@@ -56,7 +56,7 @@ class APIError(UnrollError):
 
 
 class InvalidRequestError(APIError):
-    """400, 413, 415 or 422: the request is malformed or breaks a limit. The message names the field."""
+    """400, 405, 411, 413, 415 or 422: the request is malformed or breaks a limit. The message names the field."""
 
 
 class AuthenticationError(APIError):
@@ -85,7 +85,7 @@ class ServerError(APIError):
 
 def error_for_status(status: int) -> type[APIError]:
     """The APIError subclass for an HTTP status."""
-    if status in (400, 413, 415, 422):
+    if status in (400, 405, 411, 413, 415, 422):
         return InvalidRequestError
     if status == 401:
         return AuthenticationError

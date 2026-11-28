@@ -27,8 +27,8 @@ The planned source of raters, ad slots in mobile games, is not live, and there a
 - [How results are computed](#how-results-are-computed)
 - [Hosted limits](#hosted-limits)
 
-Every example below was run with curl against the hosted API on 2026-11-28, in the order shown, and its output is
-pasted unedited (`python -m json.tool` only indents it). The votes were cast by a test rater named
+Every example below was run with curl against the hosted API on 2026-11-28, in one session on one job, and its output
+is pasted unedited (`python -m json.tool` only indents it). The votes were cast by a test rater named
 `test-rater-docs`, and the job was deleted at the end. The same commands work against a local server, which needs no
 key. The examples use bash syntax and two variables:
 
@@ -555,6 +555,15 @@ The vote page: one question, two items, one tap. It works on phones and laptops,
 play button) and video (muted, looping), and has a "Can't decide" button. It calls `next` and `votes` above. Vote
 pages are public, but `noindex`: every response carries `X-Robots-Tag: noindex, nofollow`, and `/robots.txt`
 disallows everything. Inline scripts are allowed by hash in a `Content-Security-Policy`, without `unsafe-inline`.
+
+```
+$ curl -s -D - -o /dev/null $BASE/v/$JOB | grep -i -E "^(HTTP|content-type|x-robots-tag)"
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+X-Robots-Tag: noindex, nofollow
+```
+
+(This ran before the job was deleted, right after the file download above.)
 
 The local server also serves a lab page at `/` with every job's vote link and QR code (hosted: a short page about
 the API).

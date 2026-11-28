@@ -6,6 +6,7 @@ Their votes come back to your code while it runs, with a winner and an honest un
 ```python
 import unroll
 
+pairs = [("voice_a.wav", "voice_b.wav")]       # two tries of your model: files, bytes, links or text
 job = unroll.judge(pairs, ask="Which voice sounds natural?")
 print(job.vote_url)                 # share this link; each person who opens it votes
 results = job.wait(timeout=600)     # returns once every pair has its votes
@@ -179,7 +180,7 @@ Every error is an `unroll.UnrollError`:
 |---|---|
 | `NetworkError` | the server cannot be reached (after retries) |
 | `APIError` | the server answered with an error; has `.status`, `.code`, `.message`, `.details`, `.retry_after` |
-| `InvalidRequestError` | 400, 413, 415, 422: the request is wrong; the message says which field and why |
+| `InvalidRequestError` | 400, 405, 411, 413, 415, 422: the request is wrong; the message says which field and why |
 | `AuthenticationError` | 401: a missing or unknown API key |
 | `PermissionDeniedError` | 403: for example, this key already has the maximum number of live jobs |
 | `NotFoundError` | 404: no such job, or it expired, or it belongs to another key |
@@ -188,8 +189,9 @@ Every error is an `unroll.UnrollError`:
 | `ServerError` | 5xx |
 | `WaitTimeout` | `job.wait()` ran out of time; `.results` has the latest results |
 
-Wrong arguments raise `ValueError` or `TypeError` before anything is sent, and a missing file raises
-`FileNotFoundError`.
+What the SDK can check by itself (the shape of pairs and ids, a vote's `choice`, `min_votes`, file types) raises
+`ValueError` or `TypeError` before anything is sent, and a missing file raises `FileNotFoundError`. The server checks
+the rest, such as `votes_per_pair` or text length, and answers with an `InvalidRequestError` that names the field.
 
 ## Timeouts and retries
 
