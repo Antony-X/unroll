@@ -541,14 +541,15 @@ class Service:
 # --------------------------------------------------------------------------------------------------- pages
 def _csp_page(name: str, extra: dict[str, str] | None = None) -> tuple[bytes, str]:
     """A page from static/ with its inline <style> and <script> allowed by hash (no 'unsafe-inline')."""
-    html = (STATIC / name).read_text(encoding="utf-8")
+    html = (STATIC / name).read_text(encoding="utf-8")       # universal newlines: LF only, as browsers hash it
     for key, value in (extra or {}).items():
         html = html.replace(key, value)
     hashes = {}
     for tag in ("style", "script"):
         blocks = re.findall(rf"<{tag}>(.*?)</{tag}>", html, re.S)
         hashes[tag] = " ".join("'sha256-" + b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in blocks)
-    csp = (f"default-src 'none'; script-src {hashes['script'] or "'none'"}; style-src {hashes['style'] or "'none'"}; "
+    script_src, style_src = hashes["script"] or "'none'", hashes["style"] or "'none'"
+    csp = (f"default-src 'none'; script-src {script_src}; style-src {style_src}; "
            "img-src 'self' https: data:; media-src 'self' https:; connect-src 'self'; base-uri 'none'; "
            "form-action 'none'; frame-ancestors 'none'")
     return html.encode(), csp
@@ -805,6 +806,12 @@ def make_server(host: str = "0.0.0.0", port: int = 8800, data_dir: str | Path = 
     if public_url is None:
         shown = lan_ip() if host in ("0.0.0.0", "", "::") else ("127.0.0.1" if host in ("localhost",) else host)
         public_url = f"http://{shown}:{port}"
-    handler = type("BoundHandler", (Handler,), {"service": Service(Path(data_dir)), "public_url": public_url.rstrip("/"),
+    handler = type("BoundHandler", (Handler,), {"service": None, "public_url": public_url.rstrip("/"),
                                                "fixed_public_url": fixed, "key": key or None, "quiet": quiet})
-    return _Server((host, port), handler)
+    server = _Server((host, port), handler)            # take the port first: a failed start leaves no data folder
+    try:
+        handler.service = Service(Path(data_dir))       # type: ignore[attr-defined]
+    except BaseException:
+        server.server_close()
+        raise
+    return server

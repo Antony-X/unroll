@@ -15,7 +15,7 @@
 // and per key (Workers rate limiting), body and file sizes, pairs per job, live jobs per key, and jobs expire
 // (7 days unless set shorter): an alarm deletes everything of the job then.
 import { DurableObject } from "cloudflare:workers";
-import VOTE_PAGE from "../../unroll/static/vote.html";
+import VOTE_PAGE_RAW from "../../unroll/static/vote.html";
 import { summarize } from "./stats.js";
 import { KIND_OF_MIME, MEDIA_KINDS, compatible, normalizeMime, sniff } from "./media.js";
 
@@ -226,6 +226,9 @@ function checkIdem(idem) {
 }
 
 // ------------------------------------------------------------------------------------------------ pages
+// A Windows checkout can give the file CRLF line ends. Browsers turn CRLF into LF before they hash an inline
+// script or style for the Content-Security-Policy, so the page is served, and hashed, with LF only.
+const VOTE_PAGE = VOTE_PAGE_RAW.replace(/\r\n?/g, "\n");
 let pageCache = null;
 async function votePage() {
   if (!pageCache) {

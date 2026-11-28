@@ -9,7 +9,10 @@ test makes is deleted at the end of the test.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
+import re
 import threading
 import time
 import urllib.error
@@ -23,6 +26,7 @@ import unroll
 from unroll import stats
 from unroll.server import LIMITS
 
+UA = "unroll-tests/" + unroll.__version__
 PNG_A = (DEMO_IMG / "train12_p0.png").read_bytes()
 PNG_B = (DEMO_IMG / "train12_p1.png").read_bytes()
 
@@ -52,7 +56,9 @@ class ApiContract:
     def raw(self, method: str, path: str, body: Any = None, *, data: bytes | None = None, ctype: str | None = None,
             headers: dict[str, str] | None = None, key: bool = True) -> tuple[int, dict[str, str], Any]:
         """A request without the SDK: (status, headers, JSON or bytes). Never raises on HTTP errors."""
-        hdrs = dict(headers or {})
+        # Cloudflare's browser check refuses urllib's default User-Agent (error 1010) on workers.dev; the SDK
+        # sends its own, so these raw requests do too.
+        hdrs = {"User-Agent": UA, **(headers or {})}
         if key and self.api_key:
             hdrs["Authorization"] = "Bearer " + self.api_key
         if body is not None:
@@ -238,7 +244,7 @@ class ApiContract:
 
         # server-sent events: the backlog, a live vote, then "complete" once the pair has its 2 votes
         req = urllib.request.Request(f"{self.base_url}/v1/jobs/{job.id}/stream",
-                                     headers={"Authorization": "Bearer " + self.api_key} if self.api_key else {})
+                                     headers={"User-Agent": UA, **({"Authorization": "Bearer " + self.api_key} if self.api_key else {})})
         events: list[tuple[str, str]] = []
         with urllib.request.urlopen(req, timeout=30) as r:
             self.assertTrue(r.headers["Content-Type"].startswith("text/event-stream"))
@@ -326,6 +332,16 @@ class ApiContract:
         csp = headers.get("content-security-policy", "")
         self.assertIn("script-src 'sha256-", csp)
         self.assertNotIn("unsafe-inline", csp)
+        # every inline script and style must be allowed by its hash, computed as a browser does: after the HTML
+        # parser has turned CRLF into LF (a mismatch leaves the page blank, with no error a test would see)
+        html = page.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        for tag, directive in (("script", "script-src"), ("style", "style-src")):
+            allowed = csp.split(directive, 1)[1].split(";", 1)[0]
+            blocks = re.findall(rf"<{tag}>(.*?)</{tag}>", html, re.S)
+            self.assertTrue(blocks)
+            for block in blocks:
+                digest = base64.b64encode(hashlib.sha256(block.encode()).digest()).decode()
+                self.assertIn(f"'sha256-{digest}'", allowed, f"an inline {tag} is not allowed by the CSP")
         status, _, robots = self.raw("GET", "/robots.txt", key=False)
         self.assertEqual((status, robots), (200, b"User-agent: *\nDisallow: /\n"))
         job.delete()
