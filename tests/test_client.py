@@ -231,6 +231,9 @@ class Defaults(unittest.TestCase):
             self.assertTrue(hasattr(tap.TapClient, name), name)
         self.assertNotIn("Authorization", repr(tap.TapClient()._http.__dict__))
         self.assertEqual(tap.TapClient().base_url, "http://127.0.0.1:8765")
+        for module in (unroll, tap):                                            # __all__ names only real things
+            self.assertEqual([n for n in module.__all__ if not hasattr(module, n)], [], module.__name__)
+        self.assertEqual(set(tap.__all__), {"TapClient", "Pair", "PaintingScore", "Results", "prepare_round", "TAP_URL"})
 
     def test_bad_arguments(self) -> None:
         with self.assertRaises(TypeError):

@@ -1,7 +1,7 @@
 """People's taps: a phone A/B page on the local Wi-Fi that collects real human preferences.
 
     python tap_server.py --round demo           # POOL mode: pairs from <run>/rounds/demo (two tries of one flower)
-    python tap_server.py --mode dev --a r4_rft --b people   # BLIND before/after on the 16 dev flowers (first try)
+    python tap_server.py --mode dev --a r4_rft --b people   # BLIND before/after: dev flowers where both first tries are valid
     options: --round <folder under <run>/rounds> (pool mode), --port 8765, --host 127.0.0.1 (this computer only)
 Open the printed http://<LAN IP>:8765 on a phone on the same Wi-Fi. Stop with Ctrl+C.
 <run> is the run folder: $UNROLL_RUN_DIR, or <repo>/run by default.
@@ -183,6 +183,8 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path in ("/", "/index.html"):
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if u.path == "/favicon.ico":                 # no icon; say so without a 404 in the browser console
+            return self._send(204, b"")
         if u.path == "/api/pair":
             client = parse_qs(u.query).get("client", ["anon"])[0][:40]
             with LOCK:

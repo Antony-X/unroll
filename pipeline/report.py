@@ -118,6 +118,14 @@ def final_curve():
     return out
 
 
+def blind_flowers(a, b):
+    """(flowers, dev flowers): the dev flowers whose first try is valid for both checkpoints. These are the flowers of
+    the blind picks (the same rule as pipeline/tap_server.py --mode dev)."""
+    rows = [json.loads((EVAL / ck / "assessed.json").read_text(encoding="utf-8")) for ck in (a, b)]
+    keys = [k for k in rows[0] if k.startswith("dev") and k.endswith("_s0")]
+    return sum(bool(rows[0][k].get("valid") and rows[1].get(k, {}).get("valid")) for k in keys), len(keys)
+
+
 def people():
     st = json.loads((NIGHT / "state.json").read_text(encoding="utf-8"))
     lines = re.findall(r"\[(\d\d:\d\d:\d\d)\] DECISION: (people (?:pool|round).*)", night_log())
@@ -133,6 +141,10 @@ def people():
                      if k.startswith("people_over_") and not k.endswith("_counts")
                      and k not in ("people_over_base", "people_over_examples")), None)
         pa = s["person_ai_agreement"]
+        where = "the dev flowers"
+        if prev and (EVAL / prev / "assessed.json").exists() and (EVAL / "people" / "assessed.json").exists():
+            n, of = blind_flowers(prev, "people")
+            where = f"{n} of the {of} dev flowers, those with a valid first try from both models"
         rows = [
             ("taps used for training", f"{s['taps']} by {s['people']} {'person' if s['people'] == 1 else 'people'} "
                                        f"({s['pairs']} distinct pairs)"),
@@ -142,7 +154,7 @@ def people():
             ("gate 1, safety (dev valid rate drops by at most 2 of 32; AI judges' dev win rate >= 0.375)",
              f"passed; AI dev win rate over the previous model {s['ai_dev_winrate_vs_previous']}" if not s["safety"]
              else "failed: " + "; ".join(s["safety"])),
-            ("gate 2, blind picks on the 16 dev flowers (keep at >= 0.5 of at least 8 picks)",
+            (f"gate 2, blind picks on {where} (keep at >= 0.5 of at least 8 picks)",
              f"{bd['people_wins']} of {bd['votes']} for the new model ({bd['skips']} skip"
              f"{'' if bd['skips'] == 1 else 's'}) by {bd['raters']} rater{'' if bd['raters'] == 1 else 's'}"),
             ("decision", "accepted" if s["accepted"] else "rejected"),

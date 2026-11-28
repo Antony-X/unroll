@@ -61,7 +61,9 @@ winners (logged in `run/logs/night.log`), and the consensus in every later compa
 4. Gate 1, safety: valid paintings on dev 32 of 32 (the previous model 29 of 32); the AI judge preferred the new model
    in 41.5 of 64 dev comparisons. Passed.
 5. Gate 2, blind picks: the same person picked between the previous and the new model's first try on the dev flowers,
-   not knowing which was which. 9 of 14 picks went to the new model (1 skip), over the 0.5 bar, so it was accepted.
+   not knowing which was which. That was 15 of the 16 flowers: on "a pink camellia" the previous model's first try did
+   not compile, so there was nothing to compare. 9 of 14 picks went to the new model (1 skip), over the 0.5 bar, so it
+   was accepted.
    If the person had no preference, 9 or more of 14 for the new model would still happen about one time in five
    (one-sided binomial p = 0.21).
 6. On the 16 held-out test flowers (first try, AI judge A), the previous model came out ahead of the new one 10 to 6

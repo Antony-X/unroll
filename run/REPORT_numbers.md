@@ -153,7 +153,7 @@ From `rounds/people/summary.json` (the gate's own record, written by pipeline/pe
 | training data | 24 paintings, the people's favourite of each flower (method rft: fine-tuned on them) |
 | AI judges agree with the people's pick | 103/140 (0.74) of the pairs they ranked apart |
 | gate 1, safety (dev valid rate drops by at most 2 of 32; AI judges' dev win rate >= 0.375) | passed; AI dev win rate over the previous model 0.648 |
-| gate 2, blind picks on the 16 dev flowers (keep at >= 0.5 of at least 8 picks) | 9 of 14 for the new model (1 skip) by 1 rater |
+| gate 2, blind picks on 15 of the 16 dev flowers, those with a valid first try from both models (keep at >= 0.5 of at least 8 picks) | 9 of 14 for the new model (1 skip) by 1 rater |
 | decision | accepted |
 | held-out test flowers, first try, judge_a: over the previous model (r4_rft) | 6/16 (0.38) |
 | held-out test flowers, first try, judge_a: over base | 16/16 (1.00) |

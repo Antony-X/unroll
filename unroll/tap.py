@@ -24,6 +24,8 @@ from typing import Any
 
 from ._http import Transport
 
+__all__ = ["TapClient", "Pair", "PaintingScore", "Results", "prepare_round", "TAP_URL"]
+
 TAP_URL = "http://127.0.0.1:8765"          # pipeline/tap_server.py's default port
 
 
