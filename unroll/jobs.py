@@ -209,8 +209,8 @@ class Job:
         """Yield votes as people cast them (oldest first, starting after sequence number `after`).
 
         Ends when the job is complete (every pair has votes_per_pair votes) if until_complete, or when `timeout`
-        seconds have passed; with neither it runs until you break out of the loop. Uses long-polls, so a vote
-        arrives within about a second of being cast."""
+        seconds have passed; with neither it runs until you break out of the loop. Uses long-polls: the server
+        answers a waiting request as soon as a vote is stored, rather than on a fixed polling interval."""
         deadline = None if timeout is None else time.monotonic() + timeout
         cursor = after
         while True:
