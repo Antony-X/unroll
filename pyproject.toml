@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# Imported as `unroll`. The name "unroll" on PyPI belongs to an unrelated project, so this package is
+# "unroll-sdk" and is installed from this repository (see docs/SDK.md), not from PyPI.
+name = "unroll-sdk"
+dynamic = ["version"]
+description = "Pairs of your model's tries in, people's votes out: the Unroll Python SDK, local server and CLI."
+readme = "docs/SDK.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "The Unroll team" }]
+dependencies = []          # standard library only
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/Antony-X/unroll"
+Documentation = "https://github.com/Antony-X/unroll/blob/main/docs/SDK.md"
+"HTTP API" = "https://github.com/Antony-X/unroll/blob/main/docs/API.md"
+
+[project.scripts]
+unroll = "unroll.cli:main"
+
+[tool.setuptools]
+packages = ["unroll"]
+
+[tool.setuptools.package-data]
+unroll = ["py.typed", "static/*.html", "static/*.js"]
+
+[tool.setuptools.dynamic]
+version = { attr = "unroll._version.__version__" }

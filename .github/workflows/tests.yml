@@ -1,0 +1,66 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4          # for the check that the hosted API's JavaScript statistics match
+        with:
+          node-version: "22"
+      - name: Install the package
+        run: python -m pip install -e .
+      - name: The command line tool runs
+        run: |
+          python -m unroll --help
+          unroll --version
+      - name: Unit and end-to-end tests (the hosted API tests are skipped without a key)
+        run: python -m unittest discover -s tests -t . -v
+
+  worker:
+    name: Hosted API Worker builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bundle the Worker without deploying it
+        working-directory: api
+        run: npx -y wrangler@4 deploy --dry-run --outdir dist
+
+  hosted:
+    # Runs the API contract against https://api.unroll-pitch.workers.dev when the repository has an UNROLL_API_KEY
+    # secret; without one the tests are skipped. Only on main, to stay inside the per-key job limits.
+    name: Hosted API contract
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Contract tests against the hosted API
+        env:
+          UNROLL_API_KEY: ${{ secrets.UNROLL_API_KEY }}
+        run: python -m unittest tests.test_hosted -v
