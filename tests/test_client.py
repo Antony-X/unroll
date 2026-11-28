@@ -173,6 +173,32 @@ class ClientAgainstFakeServer(unittest.TestCase):
         self.assertEqual(sent[1], {"id": "mine", "a": {"type": "text", "text": "x"}, "b": {"type": "text", "text": "y"},
                                    "metadata": {"k": 1}})
 
+    def test_the_api_key_never_follows_a_redirect_to_another_server(self) -> None:
+        sink = FakeServer()                       # the other server: records whatever reaches it
+        try:
+            sink.script[("GET", "/v1/health")] = [(200, {"ok": True}, {})]
+            sink.script[("POST", "/v1/jobs")] = [(201, JOB, {})]
+            for status in (301, 302, 303, 307, 308):
+                self.fake.script[("GET", "/v1/health")] = [(status, b"", {"Location": sink.url + "/v1/health"})]
+                with self.assertRaises(unroll.APIError) as cm:
+                    self.client.health()
+                self.assertEqual((cm.exception.status, cm.exception.code), (status, "redirect_refused"))
+                self.assertIn(sink.url, cm.exception.message)
+            self.fake.script[("POST", "/v1/jobs")] = [(307, b"", {"Location": sink.url + "/v1/jobs"})]
+            with self.assertRaises(unroll.APIError):
+                self.client.judge([("a", "b")])
+            # another port on the same host is another origin too
+            self.assertEqual(sink.seen, [])
+        finally:
+            sink.close()
+
+    def test_a_redirect_within_the_same_server_is_followed_with_the_key(self) -> None:
+        self.fake.script[("GET", "/v1/old-health")] = [(302, b"", {"Location": "/v1/health"})]
+        self.fake.script[("GET", "/v1/health")] = [(200, {"ok": True, "moved": True}, {})]
+        self.assertEqual(self.client._http.json("GET", "/v1/old-health"), {"ok": True, "moved": True})
+        self.assertEqual(self.fake.seen[-1]["path"], "/v1/health")
+        self.assertEqual(self.fake.seen[-1]["headers"]["Authorization"], "Bearer test-key")
+
     def test_network_errors(self) -> None:
         dead = unroll.Client(f"http://127.0.0.1:{free_port()}", timeout=2, retries=1, backoff=0.01)
         with self.assertRaises(unroll.NetworkError) as cm:
@@ -193,6 +219,18 @@ class Defaults(unittest.TestCase):
             self.assertEqual(_resolve("http://elsewhere:9000", None), ("http://elsewhere:9000", None))  # not sent
         with mock.patch.dict(os.environ, {"UNROLL_API_KEY": "env-key", "UNROLL_BASE_URL": "http://mine:8800"}, clear=True):
             self.assertEqual(_resolve(None, None), ("http://mine:8800", "env-key"))
+
+    def test_the_job_api_and_the_tap_client_are_apart(self) -> None:
+        from unroll import tap
+        for name in ("Pair", "Results", "PaintingScore", "prepare_round"):      # only in unroll.tap
+            self.assertNotIn(name, unroll.__all__)
+            self.assertFalse(hasattr(unroll, name), name)
+            self.assertTrue(hasattr(tap, name), name)
+        for name in ("count", "image", "results"):                              # tap-server calls left Client
+            self.assertFalse(hasattr(unroll.Client, name), name)
+            self.assertTrue(hasattr(tap.TapClient, name), name)
+        self.assertNotIn("Authorization", repr(tap.TapClient()._http.__dict__))
+        self.assertEqual(tap.TapClient().base_url, "http://127.0.0.1:8765")
 
     def test_bad_arguments(self) -> None:
         with self.assertRaises(TypeError):

@@ -18,25 +18,38 @@ class AsItem(unittest.TestCase):
     def test_text(self) -> None:
         self.assertEqual(as_item("Thanks for writing in!"), unroll.Text("Thanks for writing in!"))
         self.assertEqual(as_item("two\nlines.png"), unroll.Text("two\nlines.png"))        # not one line: text
-        self.assertIsInstance(as_item(unroll.Text("photo.png")), unroll.Text)              # wrapped: always text
+        self.assertIsInstance(as_item(unroll.Text(str(PNG))), unroll.Text)                 # wrapped: always text
+        # a string that looks like a file name but names no file is the model's words, not a file
+        self.assertEqual(as_item("no/such/try.png"), unroll.Text("no/such/try.png"))
+        self.assertEqual(as_item("Saved it as cat.mp3"), unroll.Text("Saved it as cat.mp3"))
+
+    def test_a_string_never_reads_a_file(self) -> None:
+        with self.assertRaises(ValueError) as cm:                                          # an existing file: say so
+            as_item(str(PNG))
+        self.assertIn("Path(", str(cm.exception))
+        self.assertIn("unroll.Text(", str(cm.exception))
+        with tempfile.TemporaryDirectory() as tmp:
+            notes = Path(tmp) / "notes.txt"                                                # not media: plain text
+            notes.write_text("secret")
+            self.assertEqual(as_item(str(notes)), unroll.Text(str(notes)))
 
     def test_files_by_extension_or_first_bytes(self) -> None:
-        item = as_item(str(PNG))
+        item = as_item(PNG)                                                                # a Path
         self.assertIsInstance(item, unroll.Image)
         self.assertTrue(item.is_upload)
         data, mime = item.read()
         self.assertEqual((mime, data), ("image/png", PNG.read_bytes()))
-        self.assertIsInstance(as_item(PNG), unroll.Image)                                  # a Path
+        self.assertIsInstance(unroll.Image(str(PNG)), unroll.Image)                        # explicit: a str is a path
         with tempfile.TemporaryDirectory() as tmp:
             no_ext = Path(tmp) / "voice"
             no_ext.write_bytes(wav_tone(300))
             self.assertIsInstance(as_item(no_ext), unroll.Audio)                           # told by its first bytes
             self.assertEqual(as_item(no_ext).read()[1], "audio/wav")
 
-    def test_missing_file_is_an_error_that_says_what_to_do(self) -> None:
+    def test_missing_file_is_an_error_before_anything_is_sent(self) -> None:
         with self.assertRaises(FileNotFoundError) as cm:
-            as_item("no/such/try.png")
-        self.assertIn("unroll.Text", str(cm.exception))
+            as_item(Path("no/such/try.png"))
+        self.assertIn("try.png", str(cm.exception))
 
     def test_bytes(self) -> None:
         self.assertIsInstance(as_item(PNG.read_bytes()), unroll.Image)

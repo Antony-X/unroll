@@ -4,7 +4,7 @@ Every error the client raises is an :class:`UnrollError`, so ``except unroll.Unr
 
     UnrollError
       NetworkError            the server could not be reached, or the connection failed or timed out
-      WaitTimeout             Job.wait() or Job.stream() ran out of time (also a built-in TimeoutError)
+      WaitTimeout             Job.wait() ran out of time (also a built-in TimeoutError); Job.stream() just ends
       APIError                the server answered with an error (status, code and message from its JSON body)
           InvalidRequestError     400, 405, 411, 413, 415, 422: the request itself is wrong (the message says what)
           AuthenticationError     401: no API key, or an unknown one
@@ -28,7 +28,8 @@ class NetworkError(UnrollError):
 
 
 class WaitTimeout(UnrollError, TimeoutError):
-    """Job.wait() or Job.stream() reached its timeout. ``results`` holds the last results seen (or None)."""
+    """Job.wait() reached its timeout. ``results`` holds the last results seen (or None). Job.stream() does not raise
+    this: at its timeout the loop over its votes simply ends."""
 
     def __init__(self, message: str, results: Any = None) -> None:
         super().__init__(message)

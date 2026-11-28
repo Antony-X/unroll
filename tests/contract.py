@@ -271,6 +271,9 @@ class ApiContract:
             job.wait(timeout=1.5)
         self.assertIsInstance(cm.exception, TimeoutError)
         self.assertEqual(cm.exception.results.votes, 0)
+        t0 = time.monotonic()                      # stream() does not raise at its timeout: the loop just ends
+        self.assertEqual(list(job.stream(timeout=1.5)), [])
+        self.assertLess(time.monotonic() - t0, 15)
         with self.assertRaises(ValueError):
             job.wait(min_votes=3)
         job.vote("p1", "a", "test-rater-1")

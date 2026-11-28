@@ -1,9 +1,10 @@
 """Unroll: live human feedback for AI training. Send pairs of your model's tries and a question; people pick the
 better one; their votes stream back while you train.
 
+    from pathlib import Path
     import unroll
 
-    job = unroll.judge([("try_a.png", "try_b.png")], ask="Which is prettier?")
+    job = unroll.judge([(Path("try_a.png"), Path("try_b.png"))], ask="Which is prettier?")
     print(job.vote_url)                  # people open this and tap one of the two
     results = job.wait(timeout=600)      # every pair has its votes (or WaitTimeout)
     for pair in results:
@@ -22,16 +23,14 @@ from .errors import (APIError, AuthenticationError, ConflictError, InvalidReques
                      PermissionDeniedError, RateLimitError, ServerError, UnrollError, WaitTimeout)
 from .items import Audio, Image, Text, Video
 from .jobs import Ballot, Job, JobResults, JobStatus, PairResult, Vote
-from .tap import Pair, PaintingScore, Results, prepare_round
 
 __all__ = [
     "__version__", "judge", "get_job", "list_jobs", "configure", "Client", "HOSTED_URL", "LOCAL_URL",
     "Job", "JobStatus", "JobResults", "PairResult", "Vote", "Ballot", "Text", "Image", "Audio", "Video",
     "UnrollError", "APIError", "NetworkError", "WaitTimeout", "InvalidRequestError", "AuthenticationError",
     "PermissionDeniedError", "NotFoundError", "ConflictError", "RateLimitError", "ServerError",
-    # the 0.1 preview's flower tap-server client
-    "Pair", "PaintingScore", "Results", "prepare_round",
 ]
+# The flower tap server's client (the 0.1 preview) is unroll.tap.TapClient, with its own Pair and Results.
 
 _default: Client | None = None
 

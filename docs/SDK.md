@@ -4,9 +4,10 @@ Send pairs of your model's tries and a question. People open a link, see the two
 Their votes come back to your code while it runs, with a winner and an honest uncertainty for every pair.
 
 ```python
+from pathlib import Path
 import unroll
 
-pairs = [("voice_a.wav", "voice_b.wav")]       # two tries of your model: files, bytes, links or text
+pairs = [(Path("voice_a.wav"), Path("voice_b.wav"))]   # two tries of your model: files, bytes, links or text
 job = unroll.judge(pairs, ask="Which voice sounds natural?")
 print(job.vote_url)                 # share this link; each person who opens it votes
 results = job.wait(timeout=600)     # returns once every pair has its votes
@@ -51,11 +52,13 @@ unroll serve
 Terminal 2 (or a notebook):
 
 ```python
+from pathlib import Path
 import unroll
 
+img = Path("run/rounds/demo/img")
 pairs = [
-    ("run/rounds/demo/img/train12_p0.png", "run/rounds/demo/img/train12_p1.png"),   # two image files
-    ("Sorry about that! Your refund is on its way.", "Refund issued."),               # two texts
+    (img / "train12_p0.png", img / "train12_p1.png"),                        # two image files (Path: upload)
+    ("Sorry about that! Your refund is on its way.", "Refund issued."),      # two texts (str: always text)
 ]
 job = unroll.judge(pairs, ask="Which one is better?", votes_per_pair=3)
 print(job.vote_url)          # open it on a phone, or the QR code at http://127.0.0.1:8800/
@@ -81,9 +84,10 @@ export UNROLL_API_KEY=...        # PowerShell: $env:UNROLL_API_KEY = "..."
 ```
 
 ```python
+from pathlib import Path
 import unroll
 
-job = unroll.judge([("voice_a.wav", "voice_b.wav")], ask="Which voice sounds natural?")   # your two recordings
+job = unroll.judge([(Path("voice_a.wav"), Path("voice_b.wav"))], ask="Which voice sounds natural?")   # two recordings
 print(job.vote_url)              # https://api.unroll-pitch.workers.dev/v/j_...
 ```
 
@@ -99,8 +103,9 @@ Or set it in code: `unroll.configure(api_key=open("key.txt").read().strip())`, o
 | `UNROLL_BASE_URL` | that server | `UNROLL_API_KEY`, if set |
 | `unroll.Client("http://...")` | that server | only an `api_key=` you pass |
 
-`UNROLL_API_KEY` is sent only to the hosted API or to `UNROLL_BASE_URL`, never to an address you type in code, so a
-key cannot leak to a server you did not mean to trust. `unroll.judge`, `unroll.get_job` and `unroll.list_jobs` use a
+`UNROLL_API_KEY` is sent only to the hosted API or to `UNROLL_BASE_URL`, never to an address you type in code. The
+client follows a redirect only within the same origin (scheme, host and port); a redirect anywhere else raises
+`APIError` with code `redirect_refused` and nothing is sent there, so a server cannot pass your key on to another. `unroll.judge`, `unroll.get_job` and `unroll.list_jobs` use a
 default client; `unroll.configure(base_url, api_key, timeout=..., retries=...)` replaces it.
 
 ## Pairs and items
@@ -118,17 +123,21 @@ An item can be text, an image, a sound or a video:
 
 | You pass | It becomes |
 |---|---|
-| `"any text"` | text, shown as is |
-| `"tries/a.png"` (one line, ends in a media extension) | the file, uploaded; an error if the file does not exist |
-| `Path(...)` | the file, uploaded; its type comes from the extension or the first bytes |
+| `"any text"` | text, shown as is. A plain string never reads a file |
+| `Path(...)` | the file, uploaded; its type comes from the extension or the first bytes; `FileNotFoundError` if it is missing |
 | `b"..."` | uploaded bytes; the type comes from the first bytes |
 | `"https://.../a.jpg"` | a link the rater's browser loads; the type comes from the extension |
 | `unroll.Text(s)`, `unroll.Image(x)`, `unroll.Audio(x)`, `unroll.Video(x)` | that type, whatever the value looks like |
 
 The supported files are PNG, JPEG, GIF and WebP images; MP3, WAV, Ogg, FLAC, M4A and WebM sounds; and MP4 and WebM
 videos. SVG and HTML are refused, because they can carry scripts. One file can be up to 5 MB, and a job can hold
-50 MB of files and 2000 pairs. Each distinct file is uploaded once per job. Links must be `https://`. Use
-`unroll.Text("photo.png")` to show a string as text even when it looks like a file name.
+50 MB of files and 2000 pairs. Each distinct file is uploaded once per job. Links must be `https://`.
+
+A plain string is text, so a model's output is shown as the model wrote it, even when it reads like a file name. One
+guard rail: a one-line string that names an image, sound or video file that exists on this computer raises
+`ValueError` instead of being sent, because it is much more likely a file you meant to upload. Pass `Path(...)` (or
+`unroll.Image(...)`, whose string argument is a path) to upload it, or `unroll.Text(...)` to show the words. A string
+that looks like a file name but names no file is sent as text.
 
 ## A job
 
@@ -264,7 +273,7 @@ unchecked one.
   proposes pairs of replies, people vote, and it updates from their votes (REINFORCE with a pairwise baseline), round
   after round. It shows the shape of a live loop, not a training recipe, and it uses real votes only: with nobody
   voting, nothing changes.
-- `examples/client_quickstart.py`: the 0.1 client reading the flower tap server (below).
+- `examples/client_quickstart.py`: `unroll.tap.TapClient` reading the flower tap server (below).
 
 ## Tests
 
@@ -280,16 +289,30 @@ python -m unittest discover -s tests -t . -v
   `UNROLL_API_KEY` is set, and is skipped otherwise. With `UNROLL_BASE_URL` it runs against another server, such as
   a local `wrangler dev` of `api/`.
 
-## The 0.1 tap-server client
+## The flower tap-server client
 
-The first preview of `unroll.Client` read the flower tap server (`pipeline/tap_server.py`). It still works:
-`next_pair(rater)`, `vote(pair, choice, ms, rater)`, `image(key)`, `count()`, `results()` and
-`unroll.prepare_round(...)`, as in `examples/client_quickstart.py` and `tests/test_client_e2e.py`.
+The first preview (0.1) of the client read the flower tap server of the HackDays run (`pipeline/tap_server.py`).
+That client is now `unroll.tap.TapClient`, apart from the job API:
+
+```python
+from unroll.tap import TapClient, prepare_round
+
+tap = TapClient("http://127.0.0.1:8790")       # default http://127.0.0.1:8765, the tap server's own default
+pair = tap.next_pair("my-rater")              # unroll.tap.Pair: two paintings of one flower
+print(tap.count(), tap.results().leader(pair.subject))
+```
+
+It has `next_pair(rater)`, `vote(pair, choice, ms, rater)`, `image(key)`, `count()` and `results()`, and
+`unroll.tap.prepare_round(...)` writes a round folder the tap server can serve (`examples/client_quickstart.py`,
+`tests/test_client_e2e.py`). Its `Pair` and `Results` are tap-server records; the job API's are `unroll.Ballot`,
+`unroll.PairResult` and `unroll.JobResults`.
 
 Changes from 0.1:
 
+- The tap-server methods moved from `unroll.Client` to `unroll.tap.TapClient`, and `Pair`, `PaintingScore`,
+  `Results` and `prepare_round` are no longer exported from `unroll` itself: import them from `unroll.tap`.
+  `TapClient` keeps 0.1's 10 s timeout and sends no API key.
 - `Client(url, timeout)` with the timeout as the second positional argument now raises `TypeError`: the second
   argument is `api_key`. Write `Client(url, timeout=10)`.
 - `Client()` with no address goes to the default above (`http://127.0.0.1:8800`, or the hosted API with a key)
-  instead of `http://127.0.0.1:8765`. Pass the tap server's address explicitly, as every 0.1 example did.
-- The default timeout is 30 s instead of 10 s, and failed reads are retried.
+  instead of `http://127.0.0.1:8765`.

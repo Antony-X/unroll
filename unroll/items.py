@@ -1,21 +1,22 @@
 """What can be judged: text, or an image, a sound or a video given as a file path, bytes or an https URL.
 
     unroll.Text("Thanks for writing in! ...")
-    unroll.Image("tries/a.png")              unroll.Image(png_bytes)      unroll.Image("https://example.com/a.jpg")
-    unroll.Audio("voice_a.mp3")              unroll.Video("clip.mp4")
+    unroll.Image(Path("tries/a.png"))        unroll.Image(png_bytes)      unroll.Image("https://example.com/a.jpg")
+    unroll.Audio("voice_a.mp3")              unroll.Video("clip.mp4")     (a str given to Image/Audio/Video is a path)
 
 Plain values are turned into items by :func:`as_item`:
 
+- ``pathlib.Path``              a file, uploaded; its type comes from the extension (or the first bytes)
 - ``bytes``                     an image, sound or video, told apart by the file's first bytes
-- ``pathlib.Path``              a file; its type comes from the extension (or the first bytes)
 - ``"https://..."``             a link, typed by its extension (.png, .jpg, .jpeg, .gif, .webp, .mp3, .wav, .ogg,
                                 .oga, .opus, .flac, .m4a, .mp4, .webm); other links must be wrapped, e.g. Image(url)
-- a string ending in one of those extensions, on one line: a file path (an error if the file does not exist)
-- any other string              text
+- any other string              text. A plain string never reads a file on this computer.
 - a dict with a "type" key      an item exactly as the HTTP API takes it (see docs/API.md)
 
-Wrap a value in Text(...) to send it as text whatever it looks like. Local files are uploaded to the job; links are
-loaded straight from their address by each rater's browser.
+One guard rail: a one-line string that names an existing image, sound or video file raises ValueError instead of
+being shown as text, since it is far more likely a file meant for upload (pass Path(...)) than words for raters
+(pass unroll.Text(...)). Model output that looks like a file name but names no file stays text.
+Local files are uploaded to the job; links are loaded straight from their address by each rater's browser.
 """
 from __future__ import annotations
 
@@ -175,6 +176,8 @@ def as_item(value: Any) -> Item:
         return _CLASS_OF_KIND[KIND_OF_MIME[mime]](bytes(value))
     if isinstance(value, os.PathLike):
         path = Path(value)
+        if not path.is_file():
+            raise FileNotFoundError(f"no such file: {path}")
         kind = _kind_of_ext(path.suffix)
         if kind is None and path.is_file():
             with path.open("rb") as f:
@@ -191,13 +194,14 @@ def as_item(value: Any) -> Item:
                                  "wrap it: unroll.Image(url), unroll.Audio(url) or unroll.Video(url) "
                                  "(or unroll.Text(url) to show the link as text)")
             return _CLASS_OF_KIND[kind](value)
-        if "\n" not in value and len(value) < 1024:
-            kind = _kind_of_ext(Path(value).suffix)
-            if kind is not None:
-                if not Path(value).is_file():
-                    raise FileNotFoundError(f"{value!r} looks like a file name, but there is no such file. "
-                                            "Wrap it in unroll.Text(...) to send it as text.")
-                return _CLASS_OF_KIND[kind](value)
+        if "\n" not in value and len(value) < 1024 and _kind_of_ext(Path(value).suffix) is not None:
+            try:
+                exists = Path(value).is_file()
+            except (OSError, ValueError):          # not a usable path on this system: plainly text
+                exists = False
+            if exists:
+                raise ValueError(f"{value!r} names a file on this computer. A plain string is sent as text: pass "
+                                 f"Path({value!r}) to upload the file, or unroll.Text({value!r}) to show the words")
         return Text(value)
-    raise TypeError(f"cannot judge a {type(value).__name__}: use text, a path, bytes, an https URL, "
+    raise TypeError(f"cannot judge a {type(value).__name__}: use text, a pathlib.Path, bytes, an https URL, "
                     "or unroll.Text/Image/Audio/Video")

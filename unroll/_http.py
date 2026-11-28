@@ -1,4 +1,9 @@
-"""HTTP for the client: JSON in and out, typed errors, timeouts and retries. Standard library only (urllib)."""
+"""HTTP for the client: JSON in and out, typed errors, timeouts and retries. Standard library only (urllib).
+
+Redirects are followed only within the base URL's origin (scheme, host and port). urllib's own redirect handler
+copies every header, the API key's Authorization header included, to wherever a server points; a redirect to any
+other origin is refused here with an APIError (code "redirect_refused"), and nothing is sent there.
+"""
 from __future__ import annotations
 
 import http.client
@@ -15,7 +20,26 @@ from ._version import __version__
 from .errors import APIError, NetworkError, error_for_status
 
 RETRY_STATUSES = (429, 502, 503, 504)
+REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 MAX_RETRY_AFTER = 30.0
+
+
+def origin_of(url: str) -> tuple[str, str, int]:
+    """(scheme, host, port) of a URL, with the scheme's default port filled in."""
+    u = urllib.parse.urlsplit(url)
+    scheme = u.scheme.lower()
+    return scheme, (u.hostname or "").lower(), u.port or (443 if scheme == "https" else 80)
+
+
+class _SameOriginRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to the origin the request went to. Returning None leaves the 3xx answer as an
+    HTTPError, which Transport turns into a clear error instead of sending the request elsewhere."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        if origin_of(target) != origin_of(req.full_url):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class Response:
@@ -50,6 +74,7 @@ class Transport:
         self.retries = int(retries)
         self.backoff = float(backoff)
         self.user_agent = f"unroll-python/{__version__}"
+        self._opener = urllib.request.build_opener(_SameOriginRedirects)
 
     def url(self, path: str, query: dict[str, Any] | None = None) -> str:
         q = {k: v for k, v in (query or {}).items() if v is not None}
@@ -75,7 +100,7 @@ class Transport:
             last = attempt == attempts - 1
             req = urllib.request.Request(url, data=data, method=method, headers=hdrs)
             try:
-                with urllib.request.urlopen(req, timeout=timeout or self.timeout) as resp:
+                with self._opener.open(req, timeout=timeout or self.timeout) as resp:
                     return Response(resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read())
             except urllib.error.HTTPError as e:
                 body = e.read() if e.fp is not None else b""
@@ -85,6 +110,16 @@ class Transport:
                 if e.code in RETRY_STATUSES and not last:
                     self._sleep(attempt, retry_after)
                     continue
+                if e.code in REDIRECT_STATUSES:
+                    where = urllib.parse.urljoin(url, e.headers.get("Location") or "") if e.headers else ""
+                    if where and origin_of(where) == origin_of(url):
+                        why = f"urllib does not repeat a {method} on a {e.code} redirect"
+                    else:
+                        why = ("that is outside its own origin, so the client did not follow it and the request and "
+                               "any API key stayed where you sent them. Use the final address as base_url if you "
+                               "trust it")
+                    raise APIError(f"{self.base_url} answered {e.code}, a redirect to {where or 'nowhere'}; {why}",
+                                   status=e.code, code="redirect_refused", method=method, url=url) from None
                 raise self._error(method, url, e.code, body, retry_after) from None
             except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, socket.timeout) as e:
                 if not last:

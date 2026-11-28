@@ -17,6 +17,7 @@ import unittest
 from tests._support import REPO, LocalServer, free_port
 
 import unroll
+from unroll.tap import TapClient, prepare_round
 
 EXAMPLES = REPO / "examples"
 
@@ -98,13 +99,13 @@ class Examples(unittest.TestCase):
             paintings: dict[str, list] = {}
             for r in rows:
                 paintings.setdefault(r["subject"], []).append(demo / "img" / f"{r['key']}.png")
-            unroll.prepare_round(tmp, "demo", paintings)
+            prepare_round(tmp, "demo", paintings)
             port = free_port()
             server = subprocess.Popen([sys.executable, str(REPO / "pipeline" / "tap_server.py"), "--round", "demo",
                                        "--host", "127.0.0.1", "--port", str(port)], env=dict(os.environ, UNROLL_RUN_DIR=tmp),
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
-                client = unroll.Client(f"http://127.0.0.1:{port}", timeout=2, retries=0)
+                client = TapClient(f"http://127.0.0.1:{port}", timeout=2, retries=0)
                 for _ in range(100):
                     try:
                         client.count()

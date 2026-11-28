@@ -1,4 +1,4 @@
-"""End to end: start the real tap server on a free local port, drive it with unroll.Client, stop it.
+"""End to end: start the real tap server on a free local port, drive it with unroll.tap.TapClient, stop it.
 
     python -m unittest tests.test_client_e2e -v        (from the repo root; standard library only)
 
@@ -6,7 +6,6 @@ The server runs on 127.0.0.1 with a temporary run folder, so nothing in run/ is 
 """
 import json
 import os
-import socket
 import subprocess
 import sys
 import tempfile
@@ -16,20 +15,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from unroll import Client, UnrollError, prepare_round  # noqa: E402
+from tests._support import free_port  # noqa: E402
+from unroll import UnrollError  # noqa: E402
+from unroll.tap import TapClient, prepare_round  # noqa: E402
 
 DEMO = REPO / "run" / "rounds" / "demo"
-
-
-def free_port(preferred=8800):
-    for port in [preferred] + list(range(preferred + 1, preferred + 50)):
-        with socket.socket() as s:
-            try:
-                s.bind(("127.0.0.1", port))
-                return port
-            except OSError:
-                continue
-    raise RuntimeError("no free port")
 
 
 class ClientEndToEnd(unittest.TestCase):
@@ -47,7 +37,7 @@ class ClientEndToEnd(unittest.TestCase):
         cls.server = subprocess.Popen([sys.executable, str(REPO / "pipeline" / "tap_server.py"), "--round", "e2e",
                                        "--host", "127.0.0.1", "--port", str(cls.port)],
                                       env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        cls.client = Client(f"http://127.0.0.1:{cls.port}", timeout=5)
+        cls.client = TapClient(f"http://127.0.0.1:{cls.port}", timeout=5)
         for _ in range(100):
             try:
                 cls.client.count()

@@ -1,16 +1,17 @@
-"""The flower tap server's side of the client (pipeline/tap_server.py), kept exactly as in the 0.1 preview.
+"""A client for the flower tap server of the HackDays run (pipeline/tap_server.py): the 0.1 preview's API.
 
-    from unroll import Client, prepare_round
+    from unroll.tap import TapClient, prepare_round
 
     prepare_round("run", "my_round", {"a sunflower": ["a.png", "b.png", "c.png"]})   # paintings to compare
     # python pipeline/tap_server.py --round my_round --port 8790    (people open the page on their phones)
 
-    client = Client("http://127.0.0.1:8790")
-    client.count()                     # taps so far
-    client.results()                   # per flower: each painting's wins and comparisons, and the current leader
+    tap = TapClient("http://127.0.0.1:8790")
+    tap.count()                        # taps so far
+    tap.results()                      # per flower: each painting's wins and comparisons, and the current leader
 
-These methods talk to the tap server's /api/* routes. The generic job API (unroll.judge, Client.judge) is separate
-and talks to /v1/* on `unroll serve` or the hosted API.
+It talks to the tap server's /api/* routes. The job API (unroll.judge, unroll.Client) is separate: it talks to /v1/*
+on `unroll serve` or the hosted API, and its results are unroll.JobResults and unroll.PairResult, not the Results
+and Pair of this module. In 0.1 these methods were on unroll.Client; docs/SDK.md lists what changed.
 """
 from __future__ import annotations
 
@@ -19,10 +20,11 @@ import shutil
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-if TYPE_CHECKING:
-    from ._http import Transport
+from ._http import Transport
+
+TAP_URL = "http://127.0.0.1:8765"          # pipeline/tap_server.py's default port
 
 
 @dataclass(frozen=True)
@@ -67,10 +69,23 @@ class Results:
         return max(scored, key=lambda p: (2 * p.wins - p.comparisons, p.wins, p.key))
 
 
-class TapServerMixin:
-    """Client methods for the flower tap server (pipeline/tap_server.py)."""
+class TapClient:
+    """A connection to a flower tap server. It sends no API key: the tap server has none.
 
-    _http: "Transport"
+    base_url   the tap server (default http://127.0.0.1:8765)
+    timeout    seconds per request
+    retries    extra tries for reads after network errors and 429/502/503/504 (taps are never repeated)
+    """
+
+    def __init__(self, base_url: str = TAP_URL, *, timeout: float = 10.0, retries: int = 3, backoff: float = 0.5) -> None:
+        self._http = Transport(base_url, None, timeout=timeout, retries=retries, backoff=backoff)
+
+    @property
+    def base_url(self) -> str:
+        return self._http.base_url
+
+    def __repr__(self) -> str:
+        return f"<unroll.tap.TapClient {self.base_url}>"
 
     def _tap_json(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
         return self._http.request(method, path, json_body=body, retry=False if method == "POST" else None).json() or {}

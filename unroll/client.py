@@ -5,17 +5,17 @@
     client = unroll.Client("http://127.0.0.1:8800")                       # a local `unroll serve`
     client = unroll.Client(api_key=open(...).read().strip())              # the hosted API (key required)
 
-    job = client.judge([("a.png", "b.png")], ask="Which is prettier?")
+    job = client.judge([(Path("a.png"), Path("b.png"))], ask="Which is prettier?")
     job.vote_url, job.wait(timeout=600), job.results()
 
 Where requests go when you do not say (unroll.judge, Client() without base_url):
     $UNROLL_BASE_URL if set; else the hosted API (https://api.unroll-pitch.workers.dev) if an API key is given or
     $UNROLL_API_KEY is set; else a local server at http://127.0.0.1:8800.
 $UNROLL_API_KEY is only sent to $UNROLL_BASE_URL or the hosted API, never to an address you pass yourself
-(pass api_key= for that), so a key cannot leak to a server you did not mean to trust.
+(pass api_key= for that). Redirects are followed only within the server's own origin (unroll/_http.py), so a server
+cannot pass the key on to another one.
 
-The same Client also keeps the 0.1 preview's flower tap-server methods (next_pair, vote, image, count, results);
-see unroll/tap.py.
+The 0.1 preview's flower tap-server methods (next_pair, vote, image, count, results) are on unroll.tap.TapClient.
 """
 from __future__ import annotations
 
@@ -28,14 +28,13 @@ from ._http import Transport
 from .errors import UnrollError
 from .items import RawItem, Text, _Media, as_item
 from .jobs import Job, JobStatus
-from .tap import Pair, PaintingScore, Results, TapServerMixin, prepare_round
 
 HOSTED_URL = "https://api.unroll-pitch.workers.dev"
 LOCAL_URL = "http://127.0.0.1:8800"
 PAIRS_PER_REQUEST = 500
 DEFAULT_ASK = "Which is better?"
 
-__all__ = ["Client", "HOSTED_URL", "LOCAL_URL", "Pair", "PaintingScore", "Results", "UnrollError", "prepare_round"]
+__all__ = ["Client", "HOSTED_URL", "LOCAL_URL", "UnrollError"]
 
 
 def _resolve(base_url: str | None, api_key: str | None) -> tuple[str, str | None]:
@@ -54,8 +53,9 @@ def _resolve(base_url: str | None, api_key: str | None) -> tuple[str, str | None
     return url, key
 
 
-class Client(TapServerMixin):
-    """A connection to an Unroll server: the hosted API, a local `unroll serve`, or the flower tap server.
+class Client:
+    """A connection to an Unroll server: the hosted API or a local `unroll serve` (the flower tap server of the
+    HackDays run has its own client, unroll.tap.TapClient).
 
     base_url   the server (see the module docstring for the default)
     api_key    sent as "Authorization: Bearer <key>"; the hosted API needs one to create and read jobs
