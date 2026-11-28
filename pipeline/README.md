@@ -62,7 +62,8 @@ winners (logged in `run/logs/night.log`), and the consensus in every later compa
    in 41.5 of 64 dev comparisons. Passed.
 5. Gate 2, blind picks: the same person picked between the previous and the new model's first try on the dev flowers,
    not knowing which was which. 9 of 14 picks went to the new model (1 skip), over the 0.5 bar, so it was accepted.
-   With 14 picks, 9 or more for one side happens about one time in five by chance (one-sided binomial p = 0.21).
+   If the person had no preference, 9 or more of 14 for the new model would still happen about one time in five
+   (one-sided binomial p = 0.21).
 6. On the 16 held-out test flowers (first try, AI judge A), the previous model came out ahead of the new one 10 to 6
    (a tie counts half). The new model beat the base model 16 to 0, and the examples-only stage 11.5 to 4.5.
 

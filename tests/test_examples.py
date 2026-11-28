@@ -79,7 +79,11 @@ class Examples(unittest.TestCase):
             for rnd in (1, 2):
                 job = next_job(client, done, proc)
                 rater = f"test-rater-loop-{rnd}"
-                while (ballot := job.next_pair(rater)) is not None:
+                # vote exactly once per pair: after the last vote the example deletes the job, so asking for one
+                # more pair (to see None) would race with that delete
+                for _ in range(job.status().pairs):
+                    ballot = job.next_pair(rater)
+                    assert ballot is not None
                     a_sorry, b_sorry = ballot.a["text"].startswith(sorry), ballot.b["text"].startswith(sorry)
                     splits += a_sorry != b_sorry
                     job.vote(ballot.pair_id, "b" if b_sorry and not a_sorry else "a", rater)
