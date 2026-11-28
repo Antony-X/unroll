@@ -106,6 +106,11 @@ def iso(t: float) -> str:
     return datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def fingerprint(body: Any) -> str:
+    """What an Idempotency-Key is bound to: SHA-256 of the body as canonical JSON (sorted keys)."""
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
 def json_size(value: Any) -> int:
     return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
 
@@ -235,7 +240,11 @@ class Service:
                 CREATE TABLE IF NOT EXISTS votes (job TEXT NOT NULL, seq INTEGER NOT NULL, pair TEXT NOT NULL,
                     choice TEXT NOT NULL, rater TEXT NOT NULL, ms INTEGER, first TEXT, at REAL NOT NULL, idem TEXT,
                     PRIMARY KEY (job, seq), UNIQUE (job, pair, rater));
+                CREATE INDEX IF NOT EXISTS votes_idem ON votes (job, idem);
                 """)
+            cols = {r["name"] for r in self.db.execute("PRAGMA table_info(jobs)")}
+            if "idem_fp" not in cols:                   # a data folder made before keys were bound to bodies
+                self.db.execute("ALTER TABLE jobs ADD COLUMN idem_fp TEXT")
         self.purge()
 
     # ------------------------------------------------------------------ helpers
@@ -369,17 +378,23 @@ class Service:
             raise Problem(400, "invalid_request", f"metadata: an object of at most {LIMITS['job_metadata_bytes']} bytes of JSON")
         if idem is not None and (len(idem) > 128 or not idem.strip()):
             raise Problem(400, "invalid_request", "Idempotency-Key: 1 to 128 characters")
+        fp = fingerprint(body) if idem else None
         with self.lock:
             if idem:
-                old = self.db.execute("SELECT * FROM jobs WHERE idem = ? AND expires > ?", (idem, time.time())).fetchone()
-                if old is not None:
+                old = self.db.execute("SELECT * FROM jobs WHERE idem = ?", (idem,)).fetchone()
+                if old is not None and old["expires"] <= time.time():
+                    self._drop(old["id"])               # expired, not yet purged: the key is free again
+                elif old is not None:
+                    if old["idem_fp"] is not None and old["idem_fp"] != fp:
+                        raise Problem(422, "idempotency_key_reused", "this Idempotency-Key was already used to create a "
+                                      "job from a different request body; send a new key for a new job")
                     return 200, self._summary(old, public)
             jid, now = new_id("j_"), time.time()
             self.db.execute("BEGIN")
             try:
-                self.db.execute("INSERT INTO jobs (id, ask, votes_per_pair, metadata, created, expires, idem) "
-                                "VALUES (?, ?, ?, ?, ?, ?, ?)", (jid, ask.strip(), target, json.dumps(meta), now,
-                                                                 now + ttl * 3600, idem))
+                self.db.execute("INSERT INTO jobs (id, ask, votes_per_pair, metadata, created, expires, idem, idem_fp) "
+                                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (jid, ask.strip(), target, json.dumps(meta), now,
+                                                                    now + ttl * 3600, idem, fp))
                 job = self.db.execute("SELECT * FROM jobs WHERE id = ?", (jid,)).fetchone()
                 self._insert_pairs(job, body.get("pairs", []))
                 self.db.execute("COMMIT")
@@ -564,10 +579,14 @@ class Service:
             if not isinstance(pid, str) or self.db.execute("SELECT 1 FROM pairs WHERE job = ? AND id = ?",
                                                            (jid, pid)).fetchone() is None:
                 raise Problem(404, "pair_not_found", f"pair_id: job {jid} has no pair {pid!r}")
-            old = self.db.execute("SELECT * FROM votes WHERE job = ? AND pair = ? AND rater = ?", (jid, pid, rater)).fetchone()
-            if old is not None:
-                if idem and old["idem"] == idem:
-                    return 200, {"vote": self._vote_json(old)}
+            if idem:
+                same = self.db.execute("SELECT * FROM votes WHERE job = ? AND idem = ?", (jid, idem)).fetchone()
+                if same is not None:
+                    if (same["pair"], same["choice"], same["rater"], same["ms"], same["first"]) == (pid, choice, rater, ms, first):
+                        return 200, {"vote": self._vote_json(same)}
+                    raise Problem(422, "idempotency_key_reused", "this Idempotency-Key was already used for a different "
+                                  "vote; send a new key for a new vote")
+            if self.db.execute("SELECT 1 FROM votes WHERE job = ? AND pair = ? AND rater = ?", (jid, pid, rater)).fetchone():
                 raise Problem(409, "already_voted", f"rater {rater!r} already voted on pair {pid!r}")
             seq = self.db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM votes WHERE job = ?", (jid,)).fetchone()[0]
             if seq > LIMITS["votes_per_job"]:

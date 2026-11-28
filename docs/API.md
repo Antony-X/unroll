@@ -78,6 +78,7 @@ characters, files `m_` plus 16, pairs whatever you chose (1 to 64 characters fro
 | 413 | `payload_too_large`, `too_many_pairs`, `job_media_full` | over one of the [limits](#limits) |
 | 415 | `unsupported_media_type` | the wrong `Content-Type`, or a file that is not what its type says |
 | 421 | `unknown_host` | local: the `Host` header names some other server |
+| 422 | `idempotency_key_reused` | an `Idempotency-Key` sent again with a different body or vote |
 | 429 | `rate_limited` | hosted: too many requests; wait `Retry-After` seconds |
 | 500 | `internal` | a bug; the request may be retried |
 | 503 | `busy` | hosted: a request with the same `Idempotency-Key` is still running; retry after `Retry-After` |
@@ -88,6 +89,10 @@ and the SDK are not affected.
 
 **Idempotency.** Creating a job and casting a vote take an `Idempotency-Key` header (1 to 128 characters). Repeating
 the request with the same key returns the first answer (200 instead of 201) and does not make a second job or vote.
+A key is bound to its request: for a job, the body (compared as JSON, so key order and spacing do not matter); for a
+vote, its pair, choice, rater, `ms` and `first`. The same key with a different request gets 422
+`idempotency_key_reused`, never the first answer. A job's key lasts as long as the job: once it expires or is
+deleted, the key makes a new job. A vote's key is checked within its job.
 Uploading the same bytes to a job again returns the same file. Sending a pair again with the same id and the same
 content is counted as `unchanged`. So every write can be retried safely after a network error.
 

@@ -202,6 +202,11 @@ class ApiContract:
         s2, _, again = self.raw("POST", f"/v1/jobs/{job.id}/votes", body, headers=key, key=False)
         self.assertEqual((s1, s2), (201, 200))
         self.assertEqual(first["vote"]["seq"], again["vote"]["seq"])
+        # the same key with a different vote is refused, not taken as a repeat of the first
+        self.assertProblem(self.raw("POST", f"/v1/jobs/{job.id}/votes", {**body, "choice": "a"}, headers=key, key=False),
+                           422, "idempotency_key_reused")
+        self.assertProblem(self.raw("POST", f"/v1/jobs/{job.id}/votes", {**body, "pair_id": b.pair_id}, headers=key,
+                                    key=False), 422, "idempotency_key_reused")
         self.assertIsNone(job.next_pair("test-rater-1"))         # voted or skipped everything
         _, _, nxt = self.raw("GET", f"/v1/jobs/{job.id}/next?rater=test-rater-1", key=False)
         self.assertEqual(nxt["reason"], "rater_done")
@@ -223,6 +228,28 @@ class ApiContract:
         self.assertProblem(self.raw("POST", f"/v1/jobs/{job.id}/votes", {"pair_id": "p1", "choice": "a", "rater": "t", "x": 1},
                                     key=False), 400, "invalid_request")
         self.assertProblem(self.raw("GET", f"/v1/jobs/{job.id}/next?rater=", key=False), 400, "invalid_request")
+
+    def test_an_idempotency_key_is_bound_to_its_body(self) -> None:
+        key = {"Idempotency-Key": "test-" + uuid.uuid4().hex}
+        body = {"ask": "Bound?", "votes_per_pair": 1, "pairs": [{"id": "p1", "a": {"type": "text", "text": "a"},
+                                                                 "b": {"type": "text", "text": "b"}}]}
+        s1, _, made = self.raw("POST", "/v1/jobs", body, headers=key)
+        self.assertEqual(s1, 201, made)
+        try:
+            s2, _, again = self.raw("POST", "/v1/jobs", body, headers=key)                     # a retry
+            self.assertEqual((s2, again["id"]), (200, made["id"]))
+            same_meaning = {"pairs": body["pairs"], "votes_per_pair": 1, "ask": "Bound?"}      # keys in another order
+            s3, _, again = self.raw("POST", "/v1/jobs", same_meaning, headers=key)
+            self.assertEqual((s3, again["id"]), (200, made["id"]))
+            self.assertProblem(self.raw("POST", "/v1/jobs", {**body, "ask": "Another job?"}, headers=key),
+                               422, "idempotency_key_reused")
+        finally:
+            self.raw("DELETE", f"/v1/jobs/{made['id']}")
+        # once its job is gone, the key makes a new job
+        s4, _, fresh = self.raw("POST", "/v1/jobs", {**body, "ask": "After the delete?"}, headers=key)
+        self.assertEqual(s4, 201, fresh)
+        self.assertNotEqual(fresh["id"], made["id"])
+        self.raw("DELETE", f"/v1/jobs/{fresh['id']}")
 
     def test_long_poll_wakes_on_a_vote_and_sse_streams(self) -> None:
         job = self.judge([("left", "right")], votes_per_pair=2)
@@ -264,6 +291,14 @@ class ApiContract:
         kinds = [e for e, _ in events]
         self.assertEqual(kinds, ["vote", "vote", "complete"])
         self.assertEqual([json.loads(d)["rater"] for e, d in events if e == "vote"], ["test-rater-1", "test-rater-2"])
+
+    def test_head_on_the_vote_stream_sends_headers_only(self) -> None:
+        job = self.judge([("up", "down")], votes_per_pair=1)
+        t0 = time.monotonic()
+        status, headers, body = self.raw("HEAD", f"/v1/jobs/{job.id}/stream")
+        self.assertEqual((status, body), (200, b""))
+        self.assertTrue(headers["content-type"].startswith("text/event-stream"))
+        self.assertLess(time.monotonic() - t0, 10)
 
     def test_wait_timeout_and_min_votes(self) -> None:
         job = self.judge([("x", "y")], votes_per_pair=2)

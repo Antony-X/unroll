@@ -74,6 +74,20 @@ class LocalServerOnly(unittest.TestCase):
         finally:
             srv.stop()
 
+    def test_a_key_whose_job_expired_makes_a_new_job(self) -> None:
+        with LocalServer() as srv:
+            key = {"Idempotency-Key": "test-expiring-key"}
+            s1, _, old = request(srv.url + "/v1/jobs", "POST", {"ask": "Expires?"}, key)
+            self.assertEqual(s1, 201)
+            db = sqlite3.connect(str(Path(srv.data_dir) / "unroll.sqlite3"))    # as if its time to live had passed
+            db.execute("UPDATE jobs SET expires = ? WHERE id = ?", (time.time() - 1, old["id"]))
+            db.commit()
+            db.close()
+            s2, _, new = request(srv.url + "/v1/jobs", "POST", {"ask": "Expires?"}, key)    # was a 500 (UNIQUE idem)
+            self.assertEqual(s2, 201, new)
+            self.assertNotEqual(new["id"], old["id"])
+            self.assertEqual(request(f"{srv.url}/v1/jobs/{old['id']}")[0], 404)
+
     def test_lab_page_lists_jobs_with_a_qr_code_script(self) -> None:
         with LocalServer() as srv:
             job = unroll.Client(srv.url).judge([("a", "b")], ask="On the lab page?")
@@ -174,13 +188,6 @@ class LocalServerAccess(unittest.TestCase):
         own = {"Origin": self.url}                                # the server's own pages
         self.assertEqual(request(f"{self.url}/v1/jobs/{jid}/next?rater=test-rater-3", headers=own)[0], 200)
         self.assertEqual(request(f"{self.url}/v1/jobs?limit=5", headers=own)[0], 200)
-
-    def test_head_on_the_vote_stream_sends_headers_only(self) -> None:
-        t0 = time.monotonic()
-        status, headers, body = request(f"{self.url}/v1/jobs/{self.job.id}/stream", "HEAD", timeout=5)
-        self.assertEqual((status, body), (200, b""))
-        self.assertTrue(headers["content-type"].startswith("text/event-stream"))
-        self.assertLess(time.monotonic() - t0, 3)
 
     def test_the_rules_for_a_phone_on_the_wifi(self) -> None:
         """No test here binds a LAN address (that can raise a firewall prompt), so this drives the handler's checks

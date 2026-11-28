@@ -94,6 +94,20 @@ async function sha256(data) {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", typeof data === "string" ? utf8.encode(data) : data));
 }
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** JSON with object keys sorted, so two bodies that mean the same get the same fingerprint. */
+function canonical(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  if (isObject(v)) return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+
+/** The fingerprint an Idempotency-Key is bound to: SHA-256 of the canonical JSON body (of the raw text if not JSON). */
+async function fingerprint(text) {
+  let basis = text;
+  try { basis = canonical(JSON.parse(text)); } catch (e) { /* not JSON: the request fails later; hash the text */ }
+  return hex(await sha256(basis));
+}
 const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
 
 function sameText(a, b) {          // constant time for equal lengths
@@ -372,6 +386,12 @@ async function route(request, env) {
     const declared = request.headers.get("Content-Length");
     if (declared === null) throw new Problem(411, "length_required", "send a Content-Length header with the body");
   }
+  if (op === "stream" && request.method === "HEAD") {
+    // the headers a GET would get, without opening a stream in the job (it would never end)
+    const probe = await toJob(env, id, "summary", new Request(url.toString(), { method: "GET" }), url, auth);
+    if (!probe.ok) return probe;
+    return new Response(null, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
+  }
   const res = await toJob(env, id, op, request, url, auth);
   if (op === "delete" && res.ok) await accountStub(env, auth.owner).forget(id);
   return res;
@@ -380,12 +400,22 @@ async function route(request, env) {
 async function createJob(request, env, url, auth) {
   const idem = checkIdem(request.headers.get("Idempotency-Key"));
   if (request.headers.get("Content-Length") === null) throw new Problem(411, "length_required", "send a Content-Length header with the body");
+  // read the body here (the same cap as the job applies) so the key can be bound to it, then pass it on unchanged
+  const bytes = await readCapped(request, LIMITS.json_body_bytes);
+  const fp = idem ? await fingerprint(new TextDecoder().decode(bytes)) : null;
+  const forward = new Request(request.url, { method: "POST", headers: request.headers, body: bytes });
   const account = accountStub(env, auth.owner);
   const id = newId("j_");
-  const r = await account.reserve(id, idem, Date.now());
+  let r = await account.reserve(id, idem, fp, Date.now());
   if (r.existing) {
     const res = await toJob(env, r.existing, "get", new Request(request.url, { method: "GET" }), url, auth);
-    return res.ok ? new Response(res.body, { status: 200, headers: res.headers }) : res;
+    if (res.ok) return new Response(res.body, { status: 200, headers: res.headers });
+    if (res.status !== 404) return res;
+    await account.forget(r.existing);          // that job is gone (expired or deleted): the key is free again
+    r = await account.reserve(id, idem, fp, Date.now());
+  }
+  if (r.reused) {
+    throw new Problem(422, "idempotency_key_reused", "this Idempotency-Key was already used to create a job from a different request body; send a new key for a new job");
   }
   if (r.busy) throw new Problem(503, "busy", "a request with this Idempotency-Key is still being handled; try again in a second", {}, { "Retry-After": "1" });
   if (r.error === "too_many_jobs") {
@@ -396,7 +426,7 @@ async function createJob(request, env, url, auth) {
   }
   let res;
   try {
-    res = await toJob(env, id, "create", request, url, auth);
+    res = await toJob(env, id, "create", forward, url, auth);
   } catch (e) {
     await account.release(id);
     throw e;
@@ -438,6 +468,10 @@ export default {
         res = new Problem(500, "internal", "the server failed on this request").response();
       }
     }
+    if (request.method === "HEAD" && res.body) {
+      res.body.cancel().catch(() => {});        // e.g. the vote stream: stop it, send its headers only
+      res = new Response(null, res);
+    }
     return finish(res);
   },
 };
@@ -461,6 +495,7 @@ export class Job extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, sha256 TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, data BLOB NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS votes (seq INTEGER PRIMARY KEY, pair TEXT NOT NULL, choice TEXT NOT NULL, rater TEXT NOT NULL, ms INTEGER, first TEXT, at REAL NOT NULL, idem TEXT, UNIQUE (pair, rater))");
     this.sql.exec("CREATE INDEX IF NOT EXISTS votes_rater ON votes (rater)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS votes_idem ON votes (idem)");
     const row = this.sql.exec("SELECT v FROM meta WHERE k = 'job'").toArray()[0];
     const counts = new Map();
     for (const r of this.sql.exec("SELECT pair, choice, COUNT(*) AS c FROM votes GROUP BY pair, choice")) {
@@ -791,11 +826,17 @@ export class Job extends DurableObject {
     const first = body.first === undefined || body.first === null ? null : body.first;
     if (first !== null && first !== "a" && first !== "b") throw new Problem(400, "invalid_request", 'first: "a" or "b" (the item shown first), or leave it out');
     if (typeof pid !== "string" || !m.pairs.includes(pid)) throw new Problem(404, "pair_not_found", `pair_id: job ${m.job.id} has no pair ${JSON.stringify(pid)}`);
-    const old = this.sql.exec("SELECT * FROM votes WHERE pair = ? AND rater = ?", pid, rater).toArray()[0];
-    if (old) {
-      if (idem && old.idem === idem) return json({ vote: this.voteJson(old) });
-      throw new Problem(409, "already_voted", `rater '${rater}' already voted on pair '${pid}'`);
+    if (idem) {
+      const same = this.sql.exec("SELECT * FROM votes WHERE idem = ?", idem).toArray()[0];
+      if (same) {
+        if (same.pair === pid && same.choice === choice && same.rater === rater && same.ms === ms && same.first === first) {
+          return json({ vote: this.voteJson(same) });
+        }
+        throw new Problem(422, "idempotency_key_reused", "this Idempotency-Key was already used for a different vote; send a new key for a new vote");
+      }
     }
+    const old = this.sql.exec("SELECT * FROM votes WHERE pair = ? AND rater = ?", pid, rater).toArray()[0];
+    if (old) throw new Problem(409, "already_voted", `rater '${rater}' already voted on pair '${pid}'`);
     if (m.lastSeq >= LIMITS.votes_per_job) throw new Problem(409, "vote_limit_reached", `a job takes at most ${LIMITS.votes_per_job} votes`);
     const seq = m.lastSeq + 1;
     const at = Date.now();
@@ -850,8 +891,13 @@ export class Account extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, created REAL NOT NULL, expires REAL NOT NULL, idem TEXT, confirmed INTEGER NOT NULL DEFAULT 0)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, created REAL NOT NULL, expires REAL NOT NULL, idem TEXT, confirmed INTEGER NOT NULL DEFAULT 0, fp TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS creates (t REAL NOT NULL)");
+    try {
+      this.sql.exec("SELECT fp FROM jobs LIMIT 0");
+    } catch (e) {
+      this.sql.exec("ALTER TABLE jobs ADD COLUMN fp TEXT");     // an account made before keys were bound to bodies
+    }
   }
 
   prune(now) {
@@ -859,17 +905,20 @@ export class Account extends DurableObject {
     this.sql.exec("DELETE FROM creates WHERE t <= ?", now - 3600000);
   }
 
-  reserve(id, idem, now) {
+  /** Make room for a new job. Expired rows go first, so a key whose job has expired is free again. A key already
+   * used with a different body (fingerprint) is refused; an older row without a fingerprint counts as the same. */
+  reserve(id, idem, fp, now) {
     this.prune(now);
     if (idem) {
-      const row = this.sql.exec("SELECT id, confirmed FROM jobs WHERE idem = ?", idem).toArray()[0];
+      const row = this.sql.exec("SELECT id, confirmed, fp FROM jobs WHERE idem = ?", idem).toArray()[0];
+      if (row && row.fp !== null && row.fp !== fp) return { reused: true };
       if (row) return row.confirmed ? { existing: row.id } : { busy: true };
     }
     const live = this.sql.exec("SELECT COUNT(*) AS c FROM jobs").one().c;
     if (live >= HOSTED_LIMITS.jobs_per_key) return { error: "too_many_jobs" };
     const made = this.sql.exec("SELECT COUNT(*) AS c FROM creates").one().c;
     if (made >= HOSTED_LIMITS.jobs_created_per_hour_per_key) return { error: "rate" };
-    this.sql.exec("INSERT INTO jobs (id, created, expires, idem, confirmed) VALUES (?, ?, ?, ?, 0)", id, now, now + LIMITS.ttl_hours_max * 3600000, idem);
+    this.sql.exec("INSERT INTO jobs (id, created, expires, idem, confirmed, fp) VALUES (?, ?, ?, ?, 0, ?)", id, now, now + LIMITS.ttl_hours_max * 3600000, idem, fp);
     this.sql.exec("INSERT INTO creates (t) VALUES (?)", now);
     return { ok: true };
   }
