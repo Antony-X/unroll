@@ -180,7 +180,8 @@ class Service:
         self.db = sqlite3.connect(str(self.data_dir / "unroll.sqlite3"), check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
-        self.changed = threading.Condition(threading.Lock())   # notified on every vote and delete
+        self.changed = threading.Condition(threading.Lock())   # notified on every vote and delete ...
+        self.version = 0                                        # ... which also bump this, under self.changed
         self.leases: dict[str, dict[str, dict[str, float]]] = {}
         self.last_purge = 0.0
         with self.lock:
@@ -216,7 +217,12 @@ class Service:
                 self.db.execute(f"DELETE FROM {table} WHERE {col} = ?", (jid,))
             self.leases.pop(jid, None)
         shutil.rmtree(self.media_dir / jid, ignore_errors=True)
+        self._bump()
+
+    def _bump(self) -> None:
+        """Wake the long-polls: something they may be waiting for changed."""
         with self.changed:
+            self.version += 1
             self.changed.notify_all()
 
     def _job(self, jid: str) -> sqlite3.Row:
@@ -318,7 +324,9 @@ class Service:
             raise Problem(400, "invalid_request", f"ask: a question of 1 to {LIMITS['ask_chars']} characters")
         target = int_field(body, "votes_per_pair", LIMITS["votes_per_pair_default"], 1, LIMITS["votes_per_pair_max"])
         ttl = int_field(body, "ttl_hours", LIMITS["ttl_hours_default"], 1, LIMITS["ttl_hours_max"])
-        meta = body.get("metadata", {})
+        meta = body.get("metadata")
+        if meta is None:
+            meta = {}
         if not isinstance(meta, dict) or json_size(meta) > LIMITS["job_metadata_bytes"]:
             raise Problem(400, "invalid_request", f"metadata: an object of at most {LIMITS['job_metadata_bytes']} bytes of JSON")
         if idem is not None and (len(idem) > 128 or not idem.strip()):
@@ -435,6 +443,8 @@ class Service:
     def votes(self, jid: str, after: int, wait: float, limit: int) -> dict[str, Any]:
         deadline = time.time() + wait
         while True:
+            with self.changed:
+                seen = self.version       # read before the query, so a vote landing after it still wakes us
             with self.lock:
                 job = self._job(jid)
                 rows = self.db.execute("SELECT * FROM votes WHERE job = ? AND seq > ? ORDER BY seq LIMIT ?",
@@ -444,7 +454,7 @@ class Service:
             if rows or left <= 0 or summary["status"] == "complete":
                 break
             with self.changed:
-                self.changed.wait(timeout=min(left, 5.0))
+                self.changed.wait_for(lambda: self.version != seen, timeout=left)
         page = [self._vote_json(r) for r in rows[:limit]]
         return {"votes": page, "next_after": page[-1]["seq"] if page else after, "has_more": len(rows) > limit,
                 "status": summary["status"], "votes_total": summary["votes"]}
@@ -528,8 +538,7 @@ class Service:
                             (jid, seq, pid, choice, rater, ms, first, time.time(), idem))
             self.leases.get(jid, {}).get(pid, {}).pop(rater, None)
             row = self.db.execute("SELECT * FROM votes WHERE job = ? AND seq = ?", (jid, seq)).fetchone()
-        with self.changed:
-            self.changed.notify_all()
+        self._bump()
         return 201, {"vote": self._vote_json(row)}
 
     @staticmethod

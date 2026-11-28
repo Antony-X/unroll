@@ -878,8 +878,10 @@ export class Account extends DurableObject {
     this.sql.exec("UPDATE jobs SET expires = ?, confirmed = 1 WHERE id = ?", expires, id);
   }
 
+  /** The job was not made (for example, its body was invalid): free its place, and do not count it as a create. */
   release(id) {
     this.sql.exec("DELETE FROM jobs WHERE id = ?", id);
+    this.sql.exec("DELETE FROM creates WHERE rowid = (SELECT MAX(rowid) FROM creates)");
   }
 
   forget(id) {
