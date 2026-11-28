@@ -13,3 +13,8 @@ run/dry/
 run/checkpoints/
 run/run_assets/
 *.safetensors
+# made by pip install / unroll serve
+build/
+*.egg-info/
+unroll-data/
+api/dist/

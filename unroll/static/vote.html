@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0B0E">
+<meta name="color-scheme" content="dark">
+<title>Unroll: which is better?</title>
+<style>
+/* The Unroll vote page: one question, two things, one tap. The look of the Unroll tap app: dark, one accent,
+   square corners. Served unchanged by `unroll serve` and by the hosted API (api/), at /v/<job id>. */
+:root {
+  --bg: #0B0B0E; --surface: #16161A; --sunk: #1C1C21; --ink: #F2F2EE; --muted: #9A9A94; --faint: #6A6A70;
+  --line: #2A2A30; --accent: #7C8BFF; --ring: rgba(255, 255, 255, .09); --tile: #141418; --r: 3px;
+  --f: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #060608; color: var(--ink); font: 400 16px/1.45 var(--f); -webkit-font-smoothing: antialiased;
+       overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.phone { height: 100vh; height: 100dvh; margin: 0 auto; max-width: 980px; display: flex; flex-direction: column;
+         padding: max(12px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+         background: radial-gradient(120% 52% at 50% 0%, rgba(124, 139, 255, .13), transparent 70%), var(--bg); }
+@media (min-width: 700px) and (min-height: 560px) {
+  body { display: grid; place-items: center; background: radial-gradient(70% 55% at 50% 8%, rgba(124, 139, 255, .10), transparent 70%), #060608; }
+  .phone { width: min(940px, calc(100vw - 64px)); height: min(860px, calc(100vh - 48px)); padding: 22px 28px 16px;
+           border-radius: 4px; box-shadow: 0 0 0 1px var(--ring), 0 40px 120px -50px rgba(0, 0, 0, .8); }
+}
+
+.top { flex: none; height: 36px; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: inline-flex; line-height: 0; color: var(--ink); }
+.logo svg { height: 22px; width: auto; }
+.count { font: 500 15px/1 var(--f); color: var(--muted); font-variant-numeric: tabular-nums; }
+.count b { color: var(--ink); font-weight: 600; }
+
+.run, .note { flex: 1; min-height: 0; display: none; flex-direction: column; }
+[data-state="run"] .run, [data-state="note"] .note { display: flex; }
+[data-state="load"] .run { display: flex; visibility: hidden; }
+.run { gap: 14px; padding: 16px 0 4px; }
+.head { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0; font: 600 11.5px/1.2 var(--f);
+           letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.eyebrow i { width: 6px; height: 6px; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; box-shadow: 0 0 2px var(--accent); } }
+.ask { margin: 0; font-size: clamp(24px, 7.4vw, 36px); line-height: 1.08; font-weight: 600; letter-spacing: -0.035em;
+       max-width: 640px; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* the pair: stacked on an upright phone, side by side when the screen is wider than tall */
+.pair { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
+@media (min-aspect-ratio: 1/1) { .pair { grid-template-rows: 1fr; grid-template-columns: 1fr 1fr; gap: 18px; } }
+.opt { position: relative; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center;
+       overflow: hidden; border-radius: var(--r); background: var(--tile); text-align: left;
+       box-shadow: 0 0 0 1px var(--ring), 0 18px 40px -22px rgba(0, 0, 0, .7);
+       transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease; }
+@media (hover: hover) { button.opt:hover, .opt-audio:hover { box-shadow: 0 0 0 1px rgba(124, 139, 255, .7), 0 18px 40px -22px rgba(0, 0, 0, .7); } }
+.opt img, .opt video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.opt.is-picked { transform: scale(1.02); box-shadow: 0 0 0 2px var(--accent), 0 0 36px -6px var(--accent); }
+.opt.is-passed { transform: scale(.97); opacity: .3; }
+.tag { position: absolute; top: 8px; left: 8px; z-index: 1; min-width: 22px; height: 22px; padding: 0 6px; display: grid;
+       place-items: center; border-radius: 2px; background: rgba(11, 11, 14, .72); color: var(--muted); font: 600 12px/1 var(--f); }
+.opt-text { align-items: center; justify-content: stretch; }
+.opt-text .txt { display: block; width: 100%; max-height: 100%; overflow: auto; padding: 40px 20px 22px; white-space: pre-wrap;
+                 overflow-wrap: anywhere; font-size: 16.5px; line-height: 1.5; }
+@media (min-width: 1024px) { .opt-text .txt { font-size: 18px; padding: 44px 28px 28px; } }
+.opt-audio { flex-direction: column; gap: 16px; padding: 16px; }
+.play { width: 76px; height: 76px; border-radius: 2px; display: grid; place-items: center; background: var(--sunk);
+        box-shadow: inset 0 0 0 1px var(--line); }
+.play svg { width: 28px; height: 28px; fill: var(--ink); }
+.play.is-on { box-shadow: inset 0 0 0 2px var(--accent); }
+.bar { width: min(260px, 80%); height: 3px; background: var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.pick { min-height: 44px; padding: 0 20px; border-radius: var(--r); background: var(--ink); color: var(--bg); font-weight: 600; }
+.fail { color: var(--muted); font-size: 14px; padding: 16px; text-align: center; }
+
+.under { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.skip { color: var(--muted); font: 500 14px/1 var(--f); padding: 9px 12px; margin-left: -12px; border-radius: var(--r); }
+.skip:active { background: var(--sunk); }
+.hint { color: var(--faint); font: 500 13.5px/1 var(--f); display: inline-flex; align-items: center; gap: 8px; }
+.hint i { width: 6px; height: 6px; background: var(--accent); }
+
+.note { align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 24px 8px; }
+.note svg { width: 56px; height: 56px; color: var(--ink); }
+.note h2 { margin: 6px 0 0; font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+.note p { margin: 0; max-width: 380px; color: var(--muted); }
+.btn { min-height: 48px; padding: 0 22px; border-radius: var(--r); background: var(--ink); color: var(--bg); font-weight: 600; }
+
+.foot { flex: none; padding-top: 8px; color: var(--faint); font-size: 12px; line-height: 1.4; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .opt, .eyebrow i { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<main class="phone" id="app" data-state="load">
+  <header class="top">
+    <span class="logo" aria-label="Unroll"><svg viewBox="-8.2 -35.2 234 83.5" role="img" aria-label="Unroll"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.5 40V0M53.5 15A15 15 0 0 1 83.5 15V40M107 0V40M107 13A13 13 0 0 1 124.5 .8M195.5 -27V40M217.5 -27V40" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M173.9 18.7A20 20 0 1 1 155.3 .1" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round"/><circle cx="168.14" cy="5.86" r="6.04" fill="#7C8BFF"/></svg></span>
+    <span class="count" aria-live="polite"><b id="mine">0</b> <span id="mineWord">votes</span></span>
+  </header>
+
+  <section class="run" aria-labelledby="ask">
+    <div class="head">
+      <p class="eyebrow"><i aria-hidden="true"></i><span>Pick the better one</span></p>
+      <h1 class="ask" id="ask">Which is better?</h1>
+    </div>
+    <div class="pair" id="pair"></div>
+    <div class="under">
+      <button class="skip" id="skip" type="button">Can't decide</button>
+      <span class="hint"><i aria-hidden="true"></i><span id="hintText">Tap the one you like more</span></span>
+    </div>
+  </section>
+
+  <section class="note" aria-live="polite">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M82.9 47.8A33 33 0 1 1 52.2 17.1" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="73.3" cy="26.7" r="7.5" fill="#7C8BFF"/></svg>
+    <h2 id="noteTitle"></h2>
+    <p id="noteText"></p>
+    <button class="btn" id="retry" type="button" hidden>Try again</button>
+  </section>
+
+  <footer class="foot">Your pick, the time it took and a random id kept in this browser go to whoever made this link.</footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $("app"), pairEl = $("pair");
+  var jobId = location.pathname.split("/").filter(Boolean)[1] || "";
+  var api = "/v1/jobs/" + encodeURIComponent(jobId);
+  var cur = null, shownAt = 0, busy = true, mine = 0, timer = null, tiles = [];
+
+  function randomId(n) {
+    var abc = "abcdefghijkmnpqrstuvwxyz23456789", out = "", bytes = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    for (var i = 0; i < n; i++) out += abc[bytes[i] % abc.length];
+    return out;
+  }
+  var rater = "";
+  try { rater = localStorage.getItem("unroll_rater") || ""; } catch (e) { /* private mode: one id per visit */ }
+  if (!/^r_[a-z0-9]{12}$/.test(rater)) {
+    rater = "r_" + randomId(12);
+    try { localStorage.setItem("unroll_rater", rater); } catch (e) { /* not kept */ }
+  }
+
+  function setMine(n) { mine = n; $("mine").textContent = String(n); $("mineWord").textContent = n === 1 ? "vote" : "votes"; }
+  function note(title, text, canRetry) {
+    busy = true;
+    $("noteTitle").textContent = title; $("noteText").textContent = text || "";
+    $("retry").hidden = !canRetry;
+    app.dataset.state = "note";
+  }
+  function later(ms) { clearTimeout(timer); timer = setTimeout(next, ms); }
+  function stopMedia() { tiles.forEach(function (t) { if (t.media) { try { t.media.pause(); } catch (e) { /* gone */ } } }); }
+
+  async function getJson(url, opts) {
+    var res = await fetch(url, Object.assign({ cache: "no-store", credentials: "omit" }, opts || {}));
+    var body = null;
+    try { body = await res.json(); } catch (e) { /* not JSON */ }
+    return { res: res, body: body };
+  }
+
+  async function next() {
+    clearTimeout(timer);
+    busy = true;
+    var r;
+    try { r = await getJson(api + "/next?rater=" + encodeURIComponent(rater)); }
+    catch (e) { note("No connection", "Check the network, then try again.", true); return; }
+    if (r.res.status === 404) { note("This link has ended", "The job expired, was deleted, or never existed.", false); return; }
+    if (r.res.status === 429) { note("One moment", "Too many requests from this network. Trying again shortly.", false); later(5000); return; }
+    if (!r.res.ok || !r.body) {
+      note("Something went wrong", (r.body && r.body.error && r.body.error.message) || ("HTTP " + r.res.status), true);
+      return;
+    }
+    var d = r.body;
+    $("ask").textContent = d.job.ask;
+    document.title = d.job.ask + " - Unroll";
+    setMine(d.rater_votes || 0);
+    if (!d.pair) {
+      if (d.reason === "no_pairs") { note("Nothing to judge yet", "The pairs are on their way. This page checks again by itself.", false); later(3000); }
+      else if (d.reason === "rater_done") { note("All done. Thank you!", "You have judged every pair that still needs a vote. New ones show up here by themselves.", false); later(15000); }
+      else { note("All done. Thank you!", "Every pair has all the votes it needs.", false); }
+      return;
+    }
+    await show(d.pair);
+  }
+
+  function tileFor(item, pos) {
+    var label = pos === 0 ? "1" : "2";
+    var t = { pos: pos, media: null, ready: Promise.resolve() };
+    var el;
+    if (item.type === "audio") {
+      el = document.createElement("div");
+      el.className = "opt opt-audio";
+      var play = document.createElement("button");
+      play.type = "button"; play.className = "play"; play.setAttribute("aria-label", "Play sound " + label);
+      play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+      var bar = document.createElement("div"); bar.className = "bar"; bar.innerHTML = "<i></i>";
+      var audio = new Audio(); audio.preload = "auto"; audio.src = item.url;
+      audio.ontimeupdate = function () { if (audio.duration) bar.firstChild.style.width = (100 * audio.currentTime / audio.duration) + "%"; };
+      audio.onplay = function () { play.classList.add("is-on"); };
+      audio.onpause = audio.onended = function () { play.classList.remove("is-on"); };
+      audio.onerror = function () { play.disabled = true; bar.outerHTML = '<p class="fail">This sound could not be loaded.</p>'; };
+      play.onclick = function () {
+        tiles.forEach(function (o) { if (o.media && o.media !== audio) o.media.pause(); });
+        if (audio.paused) { audio.play().catch(function () { /* blocked */ }); } else { audio.pause(); }
+      };
+      var pick = document.createElement("button");
+      pick.type = "button"; pick.className = "pick"; pick.textContent = "Pick " + label;
+      pick.onclick = function () { choose(pos); };
+      el.append(play, bar, pick);
+      t.media = audio;
+    } else {
+      el = document.createElement("button");
+      el.type = "button";
+      el.className = "opt" + (item.type === "text" ? " opt-text" : "");
+      el.setAttribute("aria-label", "Option " + label);
+      el.onclick = function () { choose(pos); };
+      if (item.type === "text") {
+        var span = document.createElement("span"); span.className = "txt"; span.textContent = item.text;
+        el.append(span);
+      } else if (item.type === "video") {
+        var video = document.createElement("video");
+        video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
+        video.setAttribute("playsinline", ""); video.preload = "auto"; video.src = item.url;
+        t.ready = new Promise(function (ok) { video.onloadeddata = ok; video.onerror = function () { el.innerHTML = '<p class="fail">This video could not be loaded.</p>'; ok(); }; });
+        el.append(video);
+        t.media = video;
+      } else {
+        var img = document.createElement("img");
+        img.alt = "Option " + label; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+        t.ready = new Promise(function (ok) { img.onload = ok; img.onerror = function () { el.innerHTML = '<p class="fail">This picture could not be loaded.</p>'; ok(); }; });
+        img.src = item.url;
+        el.append(img);
+      }
+    }
+    var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = label; tag.setAttribute("aria-hidden", "true");
+    el.prepend(tag);
+    t.el = el;
+    return t;
+  }
+
+  async function show(pair) {
+    stopMedia();
+    cur = pair;
+    tiles = [tileFor(pair[pair.order[0]], 0), tileFor(pair[pair.order[1]], 1)];
+    pairEl.replaceChildren(tiles[0].el, tiles[1].el);
+    var audio = tiles.some(function (t) { return t.el.classList.contains("opt-audio"); });
+    $("hintText").textContent = audio ? "Listen, then pick one" : "Tap the one you like more";
+    // the clock starts once both are on screen (or after 6 s, whichever is first)
+    await Promise.race([Promise.all(tiles.map(function (t) { return t.ready; })), new Promise(function (ok) { setTimeout(ok, 6000); })]);
+    app.dataset.state = "run";
+    shownAt = performance.now();
+    busy = false;
+  }
+
+  async function choose(pos) {
+    if (busy || !cur) return;
+    busy = true;
+    stopMedia();
+    var ms = Math.max(0, Math.round(performance.now() - shownAt));
+    var choice = pos === "skip" ? "skip" : cur.order[pos];
+    if (pos !== "skip") {
+      tiles[pos].el.classList.add("is-picked");
+      tiles[1 - pos].el.classList.add("is-passed");
+    }
+    var body = JSON.stringify({ pair_id: cur.id, choice: choice, rater: rater, ms: Math.min(ms, 3600000), first: cur.order[0] });
+    var key = randomId(20);
+    for (var attempt = 0; attempt < 4; attempt++) {
+      try {
+        var r = await getJson(api + "/votes", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: body });
+        if (r.res.ok || r.res.status === 409) {
+          if (r.res.status !== 409 && choice !== "skip") setMine(mine + 1);
+          setTimeout(next, 220);
+          return;
+        }
+        if (r.res.status === 404) { note("This link has ended", "The job expired, was deleted, or never existed.", false); return; }
+        if (r.res.status !== 429 && r.res.status < 500) {
+          note("That vote was not taken", (r.body && r.body.error && r.body.error.message) || ("HTTP " + r.res.status), true);
+          return;
+        }
+      } catch (e) { /* network: try again */ }
+      await new Promise(function (ok) { setTimeout(ok, 600 * (attempt + 1)); });
+    }
+    note("No connection", "Your last pick may not have been saved. Check the network, then try again.", true);
+  }
+
+  $("skip").onclick = function () { choose("skip"); };
+  $("retry").onclick = function () { next(); };
+  document.addEventListener("keydown", function (e) {
+    if (app.dataset.state !== "run" || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "1") { e.preventDefault(); choose(0); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "2") { e.preventDefault(); choose(1); }
+  });
+  if (!/^j_[a-z0-9]{16}$/.test(jobId)) { note("This link is not complete", "Ask whoever sent it for the full address.", false); return; }
+  next();
+})();
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ from unroll import Client, UnrollError, prepare_round  # noqa: E402
 DEMO = REPO / "run" / "rounds" / "demo"
 
 
-def free_port(preferred=8790):
+def free_port(preferred=8800):
     for port in [preferred] + list(range(preferred + 1, preferred + 50)):
         with socket.socket() as s:
             try:
