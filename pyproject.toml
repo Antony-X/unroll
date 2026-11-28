@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]          # PEP 639 licence fields
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,7 +10,8 @@ dynamic = ["version"]
 description = "Pairs of your model's tries in, people's votes out: the Unroll Python SDK, local server and CLI."
 readme = "docs/SDK.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "The Unroll team" }]
 dependencies = []          # standard library only
 classifiers = [
@@ -19,7 +20,6 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Typing :: Typed",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -34,10 +34,11 @@ Documentation = "https://github.com/Antony-X/unroll/blob/main/docs/SDK.md"
 unroll = "unroll.cli:main"
 
 [tool.setuptools]
-packages = ["unroll"]
+packages = ["unroll", "unroll.static"]   # static: the lab and vote pages (data only, no Python)
 
 [tool.setuptools.package-data]
-unroll = ["py.typed", "static/*.html", "static/*.js"]
+unroll = ["py.typed"]
+"unroll.static" = ["*.html", "*.js"]
 
 [tool.setuptools.dynamic]
 version = { attr = "unroll._version.__version__" }
