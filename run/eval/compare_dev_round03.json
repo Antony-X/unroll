@@ -1,0 +1,32 @@
+{
+ "consensus:r2_rft>r3_rft": 0.555,
+ "n:consensus:r2_rft>r3_rft": [
+  35.5,
+  64.0
+ ],
+ "consensus:r3_rft>r2_rft": 0.445,
+ "n:consensus:r3_rft>r2_rft": [
+  28.5,
+  64.0
+ ],
+ "judge_a:r2_rft>r3_rft": 0.555,
+ "n:judge_a:r2_rft>r3_rft": [
+  35.5,
+  64.0
+ ],
+ "judge_a:r3_rft>r2_rft": 0.445,
+ "n:judge_a:r3_rft>r2_rft": [
+  28.5,
+  64.0
+ ],
+ "judge_b:r2_rft>r3_rft": 0.5,
+ "n:judge_b:r2_rft>r3_rft": [
+  32.0,
+  64.0
+ ],
+ "judge_b:r3_rft>r2_rft": 0.5,
+ "n:judge_b:r3_rft>r2_rft": [
+  32.0,
+  64.0
+ ]
+}

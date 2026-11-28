@@ -1,0 +1,94 @@
+{
+ "done": [
+  "base_eval",
+  "sft",
+  "sft_eval",
+  "round1",
+  "round2",
+  "round3",
+  "round4",
+  "round5",
+  "final",
+  "people_pool"
+ ],
+ "policy": {
+  "name": "people",
+  "adapter": "checkpoints/people"
+ },
+ "accepted": [
+  {
+   "name": "sft_e3",
+   "adapter": "checkpoints/sft"
+  },
+  {
+   "name": "r1_rft",
+   "adapter": "checkpoints/round_01_rft"
+  },
+  {
+   "name": "r2_rft",
+   "adapter": "checkpoints/round_02_rft"
+  },
+  {
+   "name": "r4_rft",
+   "adapter": "checkpoints/round_04_rft"
+  },
+  {
+   "name": "people",
+   "adapter": "checkpoints/people",
+   "label": "after a round of people's picks",
+   "extra": {
+    "taps": 148,
+    "people": 1,
+    "judge": "people"
+   }
+  }
+ ],
+ "method": "rft",
+ "stats": {
+  "base": {
+   "dev_valid": 0.0625,
+   "dev_median_tokens": 3600,
+   "test_valid": 0.0625
+  },
+  "sft_e2": {
+   "dev_valid": 0.71875,
+   "dev_median_tokens": 2493,
+   "test_valid": 0.71875
+  },
+  "sft_e3": {
+   "dev_valid": 0.90625,
+   "dev_median_tokens": 2505,
+   "test_valid": 0.875
+  },
+  "r1_rft": {
+   "dev_valid": 0.96875,
+   "dev_median_tokens": 2419,
+   "test_valid": 0.875
+  },
+  "r2_rft": {
+   "dev_valid": 1.0,
+   "dev_median_tokens": 2335,
+   "test_valid": 0.9375
+  },
+  "r3_rft": {
+   "dev_valid": 0.90625,
+   "dev_median_tokens": 2155,
+   "test_valid": 0.96875
+  },
+  "r4_rft": {
+   "dev_valid": 0.90625,
+   "dev_median_tokens": 1942,
+   "test_valid": 0.90625
+  },
+  "r5_rft": {
+   "dev_valid": 0.96875,
+   "dev_median_tokens": 1910,
+   "test_valid": 0.9375
+  },
+  "people": {
+   "dev_valid": 1.0,
+   "dev_median_tokens": 1754,
+   "test_valid": 1.0
+  }
+ }
+}

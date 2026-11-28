@@ -1,0 +1,9 @@
+# The client (unroll/), tap server and tests need only the Python standard library.
+# The training and evaluation pipeline (pipeline/) needs:
+torch
+transformers
+peft
+pillow
+numpy
+matplotlib
+playwright      # headless Edge for rendering sketches: python -m playwright install msedge

@@ -1,0 +1,19 @@
+# Tap app
+
+The phone page from [tap.unroll-pitch.workers.dev](https://tap.unroll-pitch.workers.dev): two paintings of one flower,
+one tap for the nicer one, ten pairs a round. Every painting is by our model.
+
+- `worker/index.js`: one Cloudflare Worker plus one Durable Object (SQLite). Phones send taps over a WebSocket (a plain
+  POST as fallback). Names are made on the server from word lists, so nothing a phone sends can reach a screen.
+  Speed limits per phone and per address, a ceiling per session, and storage writes at most once a second.
+- Hidden check pairs: some pairs are a painting against a broken try. A phone that picks the broken one keeps its
+  taps in the count, but they leave the scores.
+- `worker/pairs.gen.js`: the pair set of this build. `public/`: the page, built for local use.
+
+```bash
+npx wrangler@4 dev --port 8787 --ip 127.0.0.1     # then open http://127.0.0.1:8787
+```
+
+API: `GET /api/ws?d=<device>` (phone socket), `POST /api/taps` `{"d": device, "taps": [{"p": pair, "w": 0|1, "ms": n}]}`,
+`GET /api/state` (counts per pair, phones, taps, median time to choose). To deploy your own copy, set `origin` in
+`public/js/config.js` and `connect-src` in `public/_headers` to your address, then `npx wrangler@4 deploy`.

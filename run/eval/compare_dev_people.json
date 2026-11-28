@@ -1,0 +1,32 @@
+{
+ "consensus:r4_rft>people": 0.352,
+ "n:consensus:r4_rft>people": [
+  22.5,
+  64.0
+ ],
+ "consensus:people>r4_rft": 0.648,
+ "n:consensus:people>r4_rft": [
+  41.5,
+  64.0
+ ],
+ "judge_a:r4_rft>people": 0.352,
+ "n:judge_a:r4_rft>people": [
+  22.5,
+  64.0
+ ],
+ "judge_a:people>r4_rft": 0.648,
+ "n:judge_a:people>r4_rft": [
+  41.5,
+  64.0
+ ],
+ "judge_b:r4_rft>people": 0.5,
+ "n:judge_b:r4_rft>people": [
+  32.0,
+  64.0
+ ],
+ "judge_b:people>r4_rft": 0.5,
+ "n:judge_b:people>r4_rft": [
+  32.0,
+  64.0
+ ]
+}

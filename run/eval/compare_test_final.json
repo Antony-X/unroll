@@ -1,0 +1,402 @@
+{
+ "consensus:base>sft_e3": 0.031,
+ "n:consensus:base>sft_e3": [
+  0.5,
+  16.0
+ ],
+ "consensus:base>r1_rft": 0.062,
+ "n:consensus:base>r1_rft": [
+  1.0,
+  16.0
+ ],
+ "consensus:base>r2_rft": 0.031,
+ "n:consensus:base>r2_rft": [
+  0.5,
+  16.0
+ ],
+ "consensus:base>r4_rft": 0.031,
+ "n:consensus:base>r4_rft": [
+  0.5,
+  16.0
+ ],
+ "consensus:sft_e3>base": 0.969,
+ "n:consensus:sft_e3>base": [
+  15.5,
+  16.0
+ ],
+ "consensus:sft_e3>r1_rft": 0.5,
+ "n:consensus:sft_e3>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "consensus:sft_e3>r2_rft": 0.438,
+ "n:consensus:sft_e3>r2_rft": [
+  7.0,
+  16.0
+ ],
+ "consensus:sft_e3>r4_rft": 0.375,
+ "n:consensus:sft_e3>r4_rft": [
+  6.0,
+  16.0
+ ],
+ "consensus:r1_rft>base": 0.938,
+ "n:consensus:r1_rft>base": [
+  15.0,
+  16.0
+ ],
+ "consensus:r1_rft>sft_e3": 0.5,
+ "n:consensus:r1_rft>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "consensus:r1_rft>r2_rft": 0.438,
+ "n:consensus:r1_rft>r2_rft": [
+  7.0,
+  16.0
+ ],
+ "consensus:r1_rft>r4_rft": 0.344,
+ "n:consensus:r1_rft>r4_rft": [
+  5.5,
+  16.0
+ ],
+ "consensus:r2_rft>base": 0.969,
+ "n:consensus:r2_rft>base": [
+  15.5,
+  16.0
+ ],
+ "consensus:r2_rft>sft_e3": 0.562,
+ "n:consensus:r2_rft>sft_e3": [
+  9.0,
+  16.0
+ ],
+ "consensus:r2_rft>r1_rft": 0.562,
+ "n:consensus:r2_rft>r1_rft": [
+  9.0,
+  16.0
+ ],
+ "consensus:r2_rft>r4_rft": 0.375,
+ "n:consensus:r2_rft>r4_rft": [
+  6.0,
+  16.0
+ ],
+ "consensus:r4_rft>base": 0.969,
+ "n:consensus:r4_rft>base": [
+  15.5,
+  16.0
+ ],
+ "consensus:r4_rft>sft_e3": 0.625,
+ "n:consensus:r4_rft>sft_e3": [
+  10.0,
+  16.0
+ ],
+ "consensus:r4_rft>r1_rft": 0.656,
+ "n:consensus:r4_rft>r1_rft": [
+  10.5,
+  16.0
+ ],
+ "consensus:r4_rft>r2_rft": 0.625,
+ "n:consensus:r4_rft>r2_rft": [
+  10.0,
+  16.0
+ ],
+ "audit:base>sft_e3": 0.031,
+ "n:audit:base>sft_e3": [
+  0.5,
+  16.0
+ ],
+ "audit:base>r1_rft": 0.062,
+ "n:audit:base>r1_rft": [
+  1.0,
+  16.0
+ ],
+ "audit:base>r2_rft": 0.031,
+ "n:audit:base>r2_rft": [
+  0.5,
+  16.0
+ ],
+ "audit:base>r4_rft": 0.031,
+ "n:audit:base>r4_rft": [
+  0.5,
+  16.0
+ ],
+ "audit:sft_e3>base": 0.969,
+ "n:audit:sft_e3>base": [
+  15.5,
+  16.0
+ ],
+ "audit:sft_e3>r1_rft": 0.5,
+ "n:audit:sft_e3>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "audit:sft_e3>r2_rft": 0.438,
+ "n:audit:sft_e3>r2_rft": [
+  7.0,
+  16.0
+ ],
+ "audit:sft_e3>r4_rft": 0.312,
+ "n:audit:sft_e3>r4_rft": [
+  5.0,
+  16.0
+ ],
+ "audit:r1_rft>base": 0.938,
+ "n:audit:r1_rft>base": [
+  15.0,
+  16.0
+ ],
+ "audit:r1_rft>sft_e3": 0.5,
+ "n:audit:r1_rft>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "audit:r1_rft>r2_rft": 0.438,
+ "n:audit:r1_rft>r2_rft": [
+  7.0,
+  16.0
+ ],
+ "audit:r1_rft>r4_rft": 0.312,
+ "n:audit:r1_rft>r4_rft": [
+  5.0,
+  16.0
+ ],
+ "audit:r2_rft>base": 0.969,
+ "n:audit:r2_rft>base": [
+  15.5,
+  16.0
+ ],
+ "audit:r2_rft>sft_e3": 0.562,
+ "n:audit:r2_rft>sft_e3": [
+  9.0,
+  16.0
+ ],
+ "audit:r2_rft>r1_rft": 0.562,
+ "n:audit:r2_rft>r1_rft": [
+  9.0,
+  16.0
+ ],
+ "audit:r2_rft>r4_rft": 0.5,
+ "n:audit:r2_rft>r4_rft": [
+  8.0,
+  16.0
+ ],
+ "audit:r4_rft>base": 0.969,
+ "n:audit:r4_rft>base": [
+  15.5,
+  16.0
+ ],
+ "audit:r4_rft>sft_e3": 0.688,
+ "n:audit:r4_rft>sft_e3": [
+  11.0,
+  16.0
+ ],
+ "audit:r4_rft>r1_rft": 0.688,
+ "n:audit:r4_rft>r1_rft": [
+  11.0,
+  16.0
+ ],
+ "audit:r4_rft>r2_rft": 0.5,
+ "n:audit:r4_rft>r2_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_a:base>sft_e3": 0.031,
+ "n:judge_a:base>sft_e3": [
+  0.5,
+  16.0
+ ],
+ "judge_a:base>r1_rft": 0.062,
+ "n:judge_a:base>r1_rft": [
+  1.0,
+  16.0
+ ],
+ "judge_a:base>r2_rft": 0.031,
+ "n:judge_a:base>r2_rft": [
+  0.5,
+  16.0
+ ],
+ "judge_a:base>r4_rft": 0.031,
+ "n:judge_a:base>r4_rft": [
+  0.5,
+  16.0
+ ],
+ "judge_a:sft_e3>base": 0.969,
+ "n:judge_a:sft_e3>base": [
+  15.5,
+  16.0
+ ],
+ "judge_a:sft_e3>r1_rft": 0.5,
+ "n:judge_a:sft_e3>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_a:sft_e3>r2_rft": 0.438,
+ "n:judge_a:sft_e3>r2_rft": [
+  7.0,
+  16.0
+ ],
+ "judge_a:sft_e3>r4_rft": 0.375,
+ "n:judge_a:sft_e3>r4_rft": [
+  6.0,
+  16.0
+ ],
+ "judge_a:r1_rft>base": 0.938,
+ "n:judge_a:r1_rft>base": [
+  15.0,
+  16.0
+ ],
+ "judge_a:r1_rft>sft_e3": 0.5,
+ "n:judge_a:r1_rft>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "judge_a:r1_rft>r2_rft": 0.438,
+ "n:judge_a:r1_rft>r2_rft": [
+  7.0,
+  16.0
+ ],
+ "judge_a:r1_rft>r4_rft": 0.344,
+ "n:judge_a:r1_rft>r4_rft": [
+  5.5,
+  16.0
+ ],
+ "judge_a:r2_rft>base": 0.969,
+ "n:judge_a:r2_rft>base": [
+  15.5,
+  16.0
+ ],
+ "judge_a:r2_rft>sft_e3": 0.562,
+ "n:judge_a:r2_rft>sft_e3": [
+  9.0,
+  16.0
+ ],
+ "judge_a:r2_rft>r1_rft": 0.562,
+ "n:judge_a:r2_rft>r1_rft": [
+  9.0,
+  16.0
+ ],
+ "judge_a:r2_rft>r4_rft": 0.375,
+ "n:judge_a:r2_rft>r4_rft": [
+  6.0,
+  16.0
+ ],
+ "judge_a:r4_rft>base": 0.969,
+ "n:judge_a:r4_rft>base": [
+  15.5,
+  16.0
+ ],
+ "judge_a:r4_rft>sft_e3": 0.625,
+ "n:judge_a:r4_rft>sft_e3": [
+  10.0,
+  16.0
+ ],
+ "judge_a:r4_rft>r1_rft": 0.656,
+ "n:judge_a:r4_rft>r1_rft": [
+  10.5,
+  16.0
+ ],
+ "judge_a:r4_rft>r2_rft": 0.625,
+ "n:judge_a:r4_rft>r2_rft": [
+  10.0,
+  16.0
+ ],
+ "judge_b:base>sft_e3": 0.5,
+ "n:judge_b:base>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "judge_b:base>r1_rft": 0.5,
+ "n:judge_b:base>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:base>r2_rft": 0.5,
+ "n:judge_b:base>r2_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:base>r4_rft": 0.5,
+ "n:judge_b:base>r4_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:sft_e3>base": 0.5,
+ "n:judge_b:sft_e3>base": [
+  8.0,
+  16.0
+ ],
+ "judge_b:sft_e3>r1_rft": 0.5,
+ "n:judge_b:sft_e3>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:sft_e3>r2_rft": 0.5,
+ "n:judge_b:sft_e3>r2_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:sft_e3>r4_rft": 0.5,
+ "n:judge_b:sft_e3>r4_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r1_rft>base": 0.5,
+ "n:judge_b:r1_rft>base": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r1_rft>sft_e3": 0.5,
+ "n:judge_b:r1_rft>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r1_rft>r2_rft": 0.5,
+ "n:judge_b:r1_rft>r2_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r1_rft>r4_rft": 0.5,
+ "n:judge_b:r1_rft>r4_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r2_rft>base": 0.5,
+ "n:judge_b:r2_rft>base": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r2_rft>sft_e3": 0.5,
+ "n:judge_b:r2_rft>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r2_rft>r1_rft": 0.5,
+ "n:judge_b:r2_rft>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r2_rft>r4_rft": 0.5,
+ "n:judge_b:r2_rft>r4_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r4_rft>base": 0.5,
+ "n:judge_b:r4_rft>base": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r4_rft>sft_e3": 0.5,
+ "n:judge_b:r4_rft>sft_e3": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r4_rft>r1_rft": 0.5,
+ "n:judge_b:r4_rft>r1_rft": [
+  8.0,
+  16.0
+ ],
+ "judge_b:r4_rft>r2_rft": 0.5,
+ "n:judge_b:r4_rft>r2_rft": [
+  8.0,
+  16.0
+ ]
+}

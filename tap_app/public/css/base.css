@@ -1,0 +1,174 @@
+/* Unroll demo: shared tokens and the pair card. Brand: ink #111111, accent #3348FF, Geist.
+   Light by default (phones), dark with <html data-theme="dark"> (projector). */
+@font-face {
+  font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/Geist-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/Geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --sunk: #F1F0EB;
+  --ink: #111111;
+  --muted: #63625D;
+  --faint: #A3A29B;
+  --line: #E3E2DC;
+  --accent: #3348FF;
+  --accent-soft: #E8EBFF;
+  --on-accent: #FFFFFF;
+  --good: #13824A;
+  --bad: #C2412D;
+  --paper: #F7F1E6;        /* the watercolour paper the paintings sit on */
+  --f-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-pop: cubic-bezier(.3, 1.6, .5, 1);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0E0E10;
+  --surface: #16161A;
+  --sunk: #1C1C21;
+  --ink: #F2F2EE;
+  --muted: #9A9A94;
+  --faint: #5E5E5A;
+  --line: #2A2A30;
+  --accent: #7C8BFF;
+  --accent-soft: #1C2045;
+  --on-accent: #0E0E10;
+  --good: #4CC488;
+  --bad: #F07A63;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); overscroll-behavior-y: none;
+  font: 400 16px/1.45 var(--f-sans); -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stage { overscroll-behavior: none; touch-action: manipulation; -webkit-touch-callout: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* the wordmark: ink follows the text colour, the dot is the accent */
+.logo { display: inline-flex; line-height: 0; color: var(--ink); }
+.logo svg { height: 24px; width: auto; }
+.logo .logo-ink { fill: currentColor; }
+.logo .logo-dot { fill: var(--accent); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px;
+  border-radius: 999px; font: 600 17px/1 var(--f-sans); letter-spacing: -0.01em; text-decoration: none;
+  background: var(--ink); color: var(--bg); transition: transform .16s var(--ease-out);
+}
+.btn:active { transform: scale(.97); }
+.btn-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px;
+  font: 500 14px/1 var(--f-sans); background: var(--sunk); color: var(--muted); white-space: nowrap;
+}
+.pill-live { color: var(--good); }
+.dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: live-ping 1.8s infinite; }
+@keyframes live-ping {
+  0% { box-shadow: 0 0 0 0 rgba(76, 196, 136, .55); }
+  70% { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ------------------------------------------------------------------ the pair: two paintings, tap the prettier */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.pair-opt {
+  position: relative; display: block; aspect-ratio: 1; border-radius: 16px; background: var(--paper);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, .1), 0 10px 24px -14px rgba(17, 17, 17, .45);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--ink) 45%, transparent);
+  transition: transform .16s var(--ease-out), opacity .2s ease, filter .2s ease, box-shadow .16s ease;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; overflow: visible;
+}
+.pair-opt img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; pointer-events: none; -webkit-user-drag: none; }
+.pair[data-state="live"] .pair-opt:active { transform: scale(.965); }
+.pair[data-state="wait"] .pair-opt { cursor: default; }
+.pair-opt.is-picked {
+  transform: scale(1.035); z-index: 1;
+  box-shadow: 0 0 0 4px var(--accent), 0 18px 34px -16px rgba(51, 72, 255, .7);
+  box-shadow: 0 0 0 4px var(--accent), 0 18px 34px -16px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.pair-opt.is-passed { transform: scale(.955); opacity: .38; filter: saturate(.5); }
+.pair-mark {
+  position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); display: grid; place-items: center; transform: scale(0); z-index: 2;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.pair-mark svg { width: 16px; height: 16px; }
+.pair-mark path { fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pair-opt.is-picked .pair-mark { transform: scale(1); transition: transform .28s var(--ease-pop); }
+.pair-enter { animation: pair-in .26s var(--ease-out) both; }
+.pair-exit { animation: pair-out .18s ease-in both; }
+@keyframes pair-in { from { opacity: 0; transform: translateX(26px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes pair-out { to { opacity: 0; transform: translateX(-26px) scale(.98); } }
+
+/* ------------------------------------------------------------------ the time bar: an ad break against one tap */
+.adbar { display: grid; gap: 6px; width: 100%; }
+.adbar-track { position: relative; height: 8px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.adbar-ad { position: absolute; inset: 0; border-radius: 99px; background: repeating-linear-gradient(115deg, var(--line) 0 6px, transparent 6px 12px); }
+.adbar-tap { position: absolute; left: 0; top: 0; bottom: 0; width: 6.67%; min-width: 8px; border-radius: 99px; background: var(--accent); transition: width .4s var(--ease-out); }
+.adbar-labels { display: flex; justify-content: space-between; font: 500 13px/1 var(--f-sans); color: var(--muted); }
+.adbar-labels b { font-weight: 600; color: var(--accent); }
+
+/* ------------------------------------------------------------------ the sheet the game opens in its ad slot */
+.mt-scrim {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(11, 11, 16, .46); opacity: 0; transition: opacity .2s ease;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.mt-scrim.is-open { opacity: 1; }
+.mt-sheet {
+  width: min(100%, 460px); background: var(--bg); color: var(--ink); border-radius: 26px 26px 0 0;
+  padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px;
+  transform: translateY(104%); transition: transform .34s var(--ease-out);
+  box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .45);
+}
+.mt-scrim.is-open .mt-sheet { transform: none; }
+.mt-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); justify-self: center; }
+.mt-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mt-ask { font: 600 24px/1.1 var(--f-sans); letter-spacing: -0.03em; }
+.mt-reward {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font: 600 16px/1 var(--f-sans); white-space: nowrap;
+}
+.mt-reward svg { width: 18px; height: 18px; }
+.mt-reward.is-won { background: var(--accent); color: var(--on-accent); animation: reward-pop .5s var(--ease-pop); }
+@keyframes reward-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.mt-foot { display: flex; align-items: baseline; justify-content: space-between; color: var(--muted); font-size: 14px; min-height: 20px; }
+.mt-flower { text-transform: lowercase; }
+.mt-time { font: 600 15px/1 var(--f-sans); color: var(--accent); opacity: 0; transition: opacity .15s ease; }
+.mt-time.is-shown { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ------------------------------------------------------------------ phone pages: full screen on a phone, a framed phone on a laptop */
+.stage { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; }
+.phone {
+  position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); overflow: hidden;
+}
+@media (min-width: 700px) and (min-height: 560px) {
+  .stage { background: var(--sunk); }
+  .phone {
+    width: 400px; min-height: 0; height: min(844px, calc(100vh - 56px)); border-radius: 46px;
+    box-shadow: 0 0 0 11px #111114, 0 0 0 12px #2E2E34, 0 50px 90px -40px rgba(0, 0, 0, .5);
+    transform: translateZ(0); /* keeps the sheet inside the frame */
+  }
+}

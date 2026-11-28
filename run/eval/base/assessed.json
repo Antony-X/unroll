@@ -1,0 +1,660 @@
+{
+ "test01_s0": {
+  "key": "test01_s0",
+  "subject": "a red rose",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test01_s1": {
+  "key": "test01_s1",
+  "subject": "a red rose",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test00_s0": {
+  "key": "test00_s0",
+  "subject": "a sunflower",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test06_s0": {
+  "key": "test06_s0",
+  "subject": "a blue iris",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test00_s1": {
+  "key": "test00_s1",
+  "subject": "a sunflower",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test06_s1": {
+  "key": "test06_s1",
+  "subject": "a blue iris",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev12_s0": {
+  "key": "dev12_s0",
+  "subject": "a frangipani",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test05_s0": {
+  "key": "test05_s0",
+  "subject": "a pink lotus",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test13_s0": {
+  "key": "test13_s0",
+  "subject": "a pink peony",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev12_s1": {
+  "key": "dev12_s1",
+  "subject": "a frangipani",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test05_s1": {
+  "key": "test05_s1",
+  "subject": "a pink lotus",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test13_s1": {
+  "key": "test13_s1",
+  "subject": "a pink peony",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev11_s0": {
+  "key": "dev11_s0",
+  "subject": "a king protea",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 2392,
+  "finished": true,
+  "render_ok": true,
+  "coverage": 0.15591666666666668,
+  "shapes": 25,
+  "valid": true,
+  "why": ""
+ },
+ "dev14_s0": {
+  "key": "dev14_s0",
+  "subject": "a red fuchsia",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test04_s0": {
+  "key": "test04_s0",
+  "subject": "a white daisy",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev11_s1": {
+  "key": "dev11_s1",
+  "subject": "a king protea",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev14_s1": {
+  "key": "dev14_s1",
+  "subject": "a red fuchsia",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test04_s1": {
+  "key": "test04_s1",
+  "subject": "a white daisy",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev08_s0": {
+  "key": "dev08_s0",
+  "subject": "a purple pansy",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test02_s0": {
+  "key": "test02_s0",
+  "subject": "a purple tulip",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev08_s1": {
+  "key": "dev08_s1",
+  "subject": "a purple pansy",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test02_s1": {
+  "key": "test02_s1",
+  "subject": "a purple tulip",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev00_s0": {
+  "key": "dev00_s0",
+  "subject": "a pink camellia",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev03_s0": {
+  "key": "dev03_s0",
+  "subject": "a red carnation",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev09_s0": {
+  "key": "dev09_s0",
+  "subject": "a purple crocus",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev10_s0": {
+  "key": "dev10_s0",
+  "subject": "a pink hyacinth",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test03_s0": {
+  "key": "test03_s0",
+  "subject": "a scarlet poppy",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev00_s1": {
+  "key": "dev00_s1",
+  "subject": "a pink camellia",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev03_s1": {
+  "key": "dev03_s1",
+  "subject": "a red carnation",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev09_s1": {
+  "key": "dev09_s1",
+  "subject": "a purple crocus",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev10_s1": {
+  "key": "dev10_s1",
+  "subject": "a pink hyacinth",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test03_s1": {
+  "key": "test03_s1",
+  "subject": "a scarlet poppy",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev01_s0": {
+  "key": "dev01_s0",
+  "subject": "a white magnolia",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test09_s0": {
+  "key": "test09_s0",
+  "subject": "a peach hibiscus",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 2242,
+  "finished": true,
+  "render_ok": true,
+  "coverage": 1.6666666666666667e-05,
+  "shapes": 2,
+  "valid": false,
+  "why": "blank or tiny"
+ },
+ "test11_s0": {
+  "key": "test11_s0",
+  "subject": "a magenta orchid",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 2635,
+  "finished": true,
+  "render_ok": true,
+  "coverage": 0,
+  "shapes": 2,
+  "valid": false,
+  "why": "blank or tiny"
+ },
+ "test14_s0": {
+  "key": "test14_s0",
+  "subject": "a blue hydrangea",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev01_s1": {
+  "key": "dev01_s1",
+  "subject": "a white magnolia",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test09_s1": {
+  "key": "test09_s1",
+  "subject": "a peach hibiscus",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test11_s1": {
+  "key": "test11_s1",
+  "subject": "a magenta orchid",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test14_s1": {
+  "key": "test14_s1",
+  "subject": "a blue hydrangea",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev04_s0": {
+  "key": "dev04_s0",
+  "subject": "a deep red dahlia",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev05_s0": {
+  "key": "dev05_s0",
+  "subject": "a blue cornflower",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev06_s0": {
+  "key": "dev06_s0",
+  "subject": "a purple foxglove",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev15_s0": {
+  "key": "dev15_s0",
+  "subject": "a pink water lily",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test10_s0": {
+  "key": "test10_s0",
+  "subject": "a yellow daffodil",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev04_s1": {
+  "key": "dev04_s1",
+  "subject": "a deep red dahlia",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev05_s1": {
+  "key": "dev05_s1",
+  "subject": "a blue cornflower",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev06_s1": {
+  "key": "dev06_s1",
+  "subject": "a purple foxglove",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 1825,
+  "finished": true,
+  "render_ok": true,
+  "coverage": 0.05266666666666667,
+  "shapes": 40,
+  "valid": true,
+  "why": ""
+ },
+ "dev15_s1": {
+  "key": "dev15_s1",
+  "subject": "a pink water lily",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test10_s1": {
+  "key": "test10_s1",
+  "subject": "a yellow daffodil",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev02_s0": {
+  "key": "dev02_s0",
+  "subject": "an orange marigold",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test15_s0": {
+  "key": "test15_s0",
+  "subject": "a yellow dandelion",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev02_s1": {
+  "key": "dev02_s1",
+  "subject": "an orange marigold",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test15_s1": {
+  "key": "test15_s1",
+  "subject": "a yellow dandelion",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test08_s0": {
+  "key": "test08_s0",
+  "subject": "a sprig of lavender",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test08_s1": {
+  "key": "test08_s1",
+  "subject": "a sprig of lavender",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 2914,
+  "finished": true,
+  "render_ok": true,
+  "coverage": 0.07273333333333333,
+  "shapes": 25,
+  "valid": true,
+  "why": ""
+ },
+ "dev07_s0": {
+  "key": "dev07_s0",
+  "subject": "a blue morning glory",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev13_s0": {
+  "key": "dev13_s0",
+  "subject": "a branch of wisteria",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test12_s0": {
+  "key": "test12_s0",
+  "subject": "an orange tiger lily",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev07_s1": {
+  "key": "dev07_s1",
+  "subject": "a blue morning glory",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "dev13_s1": {
+  "key": "dev13_s1",
+  "subject": "a branch of wisteria",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test12_s1": {
+  "key": "test12_s1",
+  "subject": "an orange tiger lily",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 2089,
+  "finished": true,
+  "render_ok": true,
+  "coverage": 0.12711944444444445,
+  "shapes": 28,
+  "valid": true,
+  "why": ""
+ },
+ "test07_s0": {
+  "key": "test07_s0",
+  "subject": "a branch of cherry blossom",
+  "seed": 1000,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ },
+ "test07_s1": {
+  "key": "test07_s1",
+  "subject": "a branch of cherry blossom",
+  "seed": 1001,
+  "temperature": 0.8,
+  "n_tokens": 3600,
+  "finished": false,
+  "valid": false,
+  "why": "truncated (no end token)"
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "consensus:sft_e3>r1_rpo": 0.461,
+ "n:consensus:sft_e3>r1_rpo": [
+  29.5,
+  64.0
+ ],
+ "consensus:sft_e3>r1_rft": 0.289,
+ "n:consensus:sft_e3>r1_rft": [
+  18.5,
+  64.0
+ ],
+ "consensus:r1_rpo>sft_e3": 0.539,
+ "n:consensus:r1_rpo>sft_e3": [
+  34.5,
+  64.0
+ ],
+ "consensus:r1_rpo>r1_rft": 0.438,
+ "n:consensus:r1_rpo>r1_rft": [
+  28.0,
+  64.0
+ ],
+ "consensus:r1_rft>sft_e3": 0.711,
+ "n:consensus:r1_rft>sft_e3": [
+  45.5,
+  64.0
+ ],
+ "consensus:r1_rft>r1_rpo": 0.562,
+ "n:consensus:r1_rft>r1_rpo": [
+  36.0,
+  64.0
+ ],
+ "audit:sft_e3>r1_rpo": 0.422,
+ "n:audit:sft_e3>r1_rpo": [
+  27.0,
+  64.0
+ ],
+ "audit:sft_e3>r1_rft": 0.281,
+ "n:audit:sft_e3>r1_rft": [
+  18.0,
+  64.0
+ ],
+ "audit:r1_rpo>sft_e3": 0.578,
+ "n:audit:r1_rpo>sft_e3": [
+  37.0,
+  64.0
+ ],
+ "audit:r1_rpo>r1_rft": 0.484,
+ "n:audit:r1_rpo>r1_rft": [
+  31.0,
+  64.0
+ ],
+ "audit:r1_rft>sft_e3": 0.719,
+ "n:audit:r1_rft>sft_e3": [
+  46.0,
+  64.0
+ ],
+ "audit:r1_rft>r1_rpo": 0.516,
+ "n:audit:r1_rft>r1_rpo": [
+  33.0,
+  64.0
+ ],
+ "judge_a:sft_e3>r1_rpo": 0.461,
+ "n:judge_a:sft_e3>r1_rpo": [
+  29.5,
+  64.0
+ ],
+ "judge_a:sft_e3>r1_rft": 0.305,
+ "n:judge_a:sft_e3>r1_rft": [
+  19.5,
+  64.0
+ ],
+ "judge_a:r1_rpo>sft_e3": 0.539,
+ "n:judge_a:r1_rpo>sft_e3": [
+  34.5,
+  64.0
+ ],
+ "judge_a:r1_rpo>r1_rft": 0.477,
+ "n:judge_a:r1_rpo>r1_rft": [
+  30.5,
+  64.0
+ ],
+ "judge_a:r1_rft>sft_e3": 0.695,
+ "n:judge_a:r1_rft>sft_e3": [
+  44.5,
+  64.0
+ ],
+ "judge_a:r1_rft>r1_rpo": 0.523,
+ "n:judge_a:r1_rft>r1_rpo": [
+  33.5,
+  64.0
+ ],
+ "judge_b:sft_e3>r1_rpo": 0.453,
+ "n:judge_b:sft_e3>r1_rpo": [
+  29.0,
+  64.0
+ ],
+ "judge_b:sft_e3>r1_rft": 0.297,
+ "n:judge_b:sft_e3>r1_rft": [
+  19.0,
+  64.0
+ ],
+ "judge_b:r1_rpo>sft_e3": 0.547,
+ "n:judge_b:r1_rpo>sft_e3": [
+  35.0,
+  64.0
+ ],
+ "judge_b:r1_rpo>r1_rft": 0.422,
+ "n:judge_b:r1_rpo>r1_rft": [
+  27.0,
+  64.0
+ ],
+ "judge_b:r1_rft>sft_e3": 0.703,
+ "n:judge_b:r1_rft>sft_e3": [
+  45.0,
+  64.0
+ ],
+ "judge_b:r1_rft>r1_rpo": 0.578,
+ "n:judge_b:r1_rft>r1_rpo": [
+  37.0,
+  64.0
+ ]
+}

@@ -1,0 +1,21 @@
+// Unroll tap app: one Worker serving the phone page (./public) plus one Durable Object (SQLite) that counts the taps.
+//   local:   npx wrangler@4 dev --port 8787 --ip 127.0.0.1      then open http://127.0.0.1:8787
+//   deploy:  set "origin" in public/js/config.js and connect-src in public/_headers to your address, then
+//            npx wrangler@4 deploy
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "unroll-tap",
+  "compatibility_date": "2026-11-04",
+  "main": "worker/index.js",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "none",
+    "html_handling": "auto-trailing-slash"
+  },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

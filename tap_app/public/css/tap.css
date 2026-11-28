@@ -1,0 +1,101 @@
+/* Unroll tap page (hosted). One screen, no scrolling: the question, two paintings, tap one.
+   The two paintings are as large as the screen allows; everything else stays small and quiet. */
+html, body { height: 100%; }
+body { overflow: hidden; }
+.stage { user-select: none; -webkit-user-select: none; }
+
+.phone {
+  --tile: min(calc((100vw - 44px) / 2), calc(100dvh - 268px), 250px);
+  height: 100vh; height: 100dvh; min-height: 0;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+}
+@media (min-width: 700px) and (min-height: 560px) {
+  .phone { --tile: 176px; height: min(844px, calc(100vh - 56px)); padding: 26px 18px 20px; }
+}
+
+/* ------------------------------------------------------------------ top: the mark, where you are */
+.top { display: flex; align-items: center; justify-content: space-between; height: 36px; flex: none; }
+.top .logo svg { height: 22px; }
+.top-right { display: inline-flex; align-items: center; gap: 10px; }
+.count { font: 500 15px/1 var(--f-sans); color: var(--muted); }
+.count b { font-weight: 600; color: var(--ink); }
+.test-tag { font: 700 11px/1 var(--f-sans); letter-spacing: .08em; color: #fff; background: #D23A2A; padding: 5px 8px; border-radius: 6px; }
+[hidden] { display: none !important; }
+
+.steps { display: flex; gap: 4px; height: 4px; margin-top: 8px; flex: none; }
+.steps i { flex: 1; border-radius: 4px; background: var(--line); transition: background-color .25s ease, transform .25s var(--ease-pop); }
+.steps i.is-on { background: var(--ink); }
+.steps i.is-new { background: var(--accent); transform: scaleY(2); }
+
+/* ------------------------------------------------------------------ the question and the pair */
+.run, .done, .note { flex: 1; min-height: 0; display: none; flex-direction: column; }
+[data-state="run"] .run, [data-state="done"] .done, [data-state="note"] .note { display: flex; }
+.run { justify-content: center; align-items: center; gap: 18px; padding-bottom: 4px; }
+.ask { font-size: clamp(27px, 8.6vw, 36px); line-height: 1.04; text-align: center; letter-spacing: -0.035em; }
+
+.pair { grid-template-columns: var(--tile) var(--tile); justify-content: center; gap: 12px; width: auto; }
+.pair-opt { width: var(--tile); height: var(--tile); border-radius: 18px; }
+.pair-opt img { border-radius: 18px; opacity: 1; transition: opacity .18s ease; }
+.pair-opt img:not([src]) { visibility: hidden; }
+.pair[data-state="wait"] .pair-opt:not(.is-picked):not(.is-passed) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
+/* the tap itself: the chosen painting lifts and gets its ring at once */
+.pair-opt.is-picked { transform: scale(1.04); }
+.pair-opt.is-passed { transform: scale(.94); opacity: .32; }
+
+.under { display: flex; justify-content: space-between; align-items: baseline; width: calc(var(--tile) * 2 + 12px); min-height: 22px; margin-top: -6px; color: var(--muted); font-size: 15px; }
+.flower { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock { font: 600 20px/1 var(--f-sans); color: var(--ink); letter-spacing: -0.03em; flex: none; padding-left: 10px; }
+.clock small { font: 500 14px/1 var(--f-sans); color: var(--muted); letter-spacing: 0; margin-left: 2px; }
+
+.hint { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 15px/1 var(--f-sans); transition: opacity .25s ease, transform .25s ease; }
+.hint-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: hint-ping 1.4s infinite; }
+@keyframes hint-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 9px transparent; } }
+.hint.is-gone { opacity: 0; transform: translateY(4px); pointer-events: none; }
+
+/* ------------------------------------------------------------------ a round is done */
+.done { justify-content: center; gap: 22px; padding: 0 4px; }
+.ring { width: 116px; height: 116px; align-self: center; flex: none; color: var(--ink); }
+.ring svg { width: 100%; height: 100%; overflow: visible; }
+.ring-arc { stroke-dasharray: 0 200; }
+.ring-dot { fill: var(--accent); transform-box: fill-box; transform-origin: center; transform: scale(0); }
+[data-state="done"] .ring-arc { animation: ring-draw .7s var(--ease-out) forwards; }
+[data-state="done"] .ring-dot { animation: ring-dot .45s var(--ease-pop) .55s forwards; }
+@keyframes ring-draw { to { stroke-dasharray: 100 200; } }
+@keyframes ring-dot { to { transform: scale(1); } }
+.sum { text-align: center; display: grid; gap: 6px; }
+.sum-big { font: 600 64px/0.95 var(--f-sans); letter-spacing: -0.05em; }
+.sum-big small { font-size: 28px; letter-spacing: -0.03em; color: var(--muted); font-weight: 500; }
+.sum-line { color: var(--muted); font-size: 17px; }
+.lookup { text-align: center; font: 600 19px/1.25 var(--f-sans); letter-spacing: -0.02em; text-wrap: balance; }
+.done .btn { width: 100%; }
+
+/* ------------------------------------------------------------------ closed, offline, all done */
+.note { justify-content: center; align-items: center; text-align: center; gap: 14px; padding: 0 12px; }
+.note-mark { width: 84px; height: 84px; color: var(--ink); margin-bottom: 6px; }
+.note-mark svg { width: 100%; height: 100%; }
+.note h2 { font-size: 28px; line-height: 1.1; }
+.note p { color: var(--muted); font-size: 17px; text-wrap: balance; }
+.note .btn { margin-top: 8px; }
+
+/* ------------------------------------------------------------------ who you are on the big screen */
+.who { flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; height: 28px; color: var(--muted); font-size: 14px; visibility: hidden; }
+.who.is-on { visibility: visible; }
+.who i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; margin-left: 2px; }
+.who b { color: var(--ink); font-weight: 600; }
+.who.is-late #whoText::before { content: "saving your taps · "; color: var(--sim); }
+
+/* short screens (a phone on its side, a small phone with the address bar showing) */
+@media (max-height: 560px) {
+  .run { gap: 12px; }
+  .ask { font-size: 24px; }
+  .hint { display: none; }
+  .done { gap: 12px; }
+  .ring { width: 72px; height: 72px; }
+  .sum-big { font-size: 44px; }
+  .lookup { font-size: 16px; }
+}
+@media (max-height: 430px) {
+  .phone { --tile: min(calc((100vw - 44px) / 2), calc(100dvh - 190px)); }
+  .who { display: none; }
+  .adbar { display: none; }
+}

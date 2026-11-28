@@ -1,0 +1,76 @@
+{
+ "over_base": [
+  {
+   "checkpoint": "sft_e3",
+   "consensus_over_base": 0.969,
+   "consensus_wins": 15.5,
+   "n": 16.0,
+   "audit_over_base": 0.969,
+   "audit_wins": 15.5,
+   "audit_n": 16.0,
+   "counting": "one comparison per held-out flower and pair of checkpoints (first try each); a failed try loses to a painting; a tie counts as half a win; two failed tries are not counted"
+  },
+  {
+   "checkpoint": "r1_rft",
+   "consensus_over_base": 0.938,
+   "consensus_wins": 15.0,
+   "n": 16.0,
+   "audit_over_base": 0.938,
+   "audit_wins": 15.0,
+   "audit_n": 16.0,
+   "counting": "one comparison per held-out flower and pair of checkpoints (first try each); a failed try loses to a painting; a tie counts as half a win; two failed tries are not counted"
+  },
+  {
+   "checkpoint": "r2_rft",
+   "consensus_over_base": 0.969,
+   "consensus_wins": 15.5,
+   "n": 16.0,
+   "audit_over_base": 0.969,
+   "audit_wins": 15.5,
+   "audit_n": 16.0,
+   "counting": "one comparison per held-out flower and pair of checkpoints (first try each); a failed try loses to a painting; a tie counts as half a win; two failed tries are not counted"
+  },
+  {
+   "checkpoint": "r4_rft",
+   "consensus_over_base": 0.969,
+   "consensus_wins": 15.5,
+   "n": 16.0,
+   "audit_over_base": 0.969,
+   "audit_wins": 15.5,
+   "audit_n": 16.0,
+   "counting": "one comparison per held-out flower and pair of checkpoints (first try each); a failed try loses to a painting; a tie counts as half a win; two failed tries are not counted"
+  }
+ ],
+ "over_examples": [
+  {
+   "checkpoint": "r1_rft",
+   "versus": "sft_e3",
+   "consensus_over_examples": 0.5,
+   "consensus_wins": 8.0,
+   "n": 16.0,
+   "audit_over_examples": 0.5,
+   "audit_wins": 8.0,
+   "audit_n": 16.0
+  },
+  {
+   "checkpoint": "r2_rft",
+   "versus": "sft_e3",
+   "consensus_over_examples": 0.562,
+   "consensus_wins": 9.0,
+   "n": 16.0,
+   "audit_over_examples": 0.562,
+   "audit_wins": 9.0,
+   "audit_n": 16.0
+  },
+  {
+   "checkpoint": "r4_rft",
+   "versus": "sft_e3",
+   "consensus_over_examples": 0.625,
+   "consensus_wins": 10.0,
+   "n": 16.0,
+   "audit_over_examples": 0.688,
+   "audit_wins": 11.0,
+   "audit_n": 16.0
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex">
+<title>Unroll: which is prettier?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M82.9 47.8A33 33 0 1 1 52.2 17.1' fill='none' stroke='%23111111' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='73.3' cy='26.7' r='10' fill='%233348FF'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/pairs.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/pairs/pba990a.jpg" as="image">
+<link rel="preload" href="assets/pairs/pba990b.jpg" as="image">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/tap.css">
+</head>
+<body data-role="tap">
+<div class="stage">
+  <main class="phone" id="app" data-state="run">
+
+    <header class="top">
+      <span data-logo></span>
+      <span class="top-right">
+        <span class="test-tag" id="testTag" hidden>TEST</span>
+        <span class="count" id="count" aria-live="polite"><b id="countN">0</b> of <span id="countOf">10</span></span>
+      </span>
+    </header>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+
+    <section class="run" id="run">
+      <h1 class="ask">Which is prettier?</h1>
+      <div class="pair" id="pair" data-state="wait">
+        <button class="pair-opt" type="button" data-side="a" aria-label="The left painting">
+          <img alt="" draggable="false"><span class="pair-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+        </button>
+        <button class="pair-opt" type="button" data-side="b" aria-label="The right painting">
+          <img alt="" draggable="false"><span class="pair-mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+        </button>
+      </div>
+      <div class="under">
+        <span class="flower" id="flower"></span>
+        <span class="clock"><span id="clock">0.0</span><small>s</small></span>
+      </div>
+      <p class="hint" id="hint"><span class="hint-dot"></span>Tap the one you like more</p>
+    </section>
+
+    <section class="done" id="done" aria-live="polite">
+      <div class="ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path class="ring-arc" d="M82.9 47.8A33 33 0 1 1 52.2 17.1" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" pathLength="100"/>
+          <circle class="ring-dot" cx="73.3" cy="26.7" r="8.5"/>
+        </svg>
+      </div>
+      <div class="sum">
+        <div class="sum-big"><span id="sumSec">0.0</span><small> s</small></div>
+        <div class="sum-line" id="sumLine">ten paintings judged</div>
+      </div>
+      <div class="adbar">
+        <div class="adbar-track"><div class="adbar-ad"></div><div class="adbar-tap" id="sumBar"></div></div>
+        <div class="adbar-labels"><b id="sumYou">you</b><span>one ad break, 30 s</span></div>
+      </div>
+      <p class="lookup" id="lookup">Look up. Your taps are on the big screen.</p>
+      <button class="btn" id="again" type="button">Ten more</button>
+    </section>
+
+    <section class="note" id="note">
+      <div class="note-mark" data-mark></div>
+      <h2 id="noteTitle"></h2>
+      <p id="noteText"></p>
+      <button class="btn btn-quiet" id="retry" type="button" hidden>Try again</button>
+    </section>
+
+    <footer class="who" id="who"><span id="whoText">on the big screen you are</span> <i id="whoDot"></i><b id="whoName"></b></footer>
+  </main>
+</div>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tap.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+ "consensus:base>sft_e2": 0.156,
+ "n:consensus:base>sft_e2": [
+  10.0,
+  64.0
+ ],
+ "consensus:base>sft_e3": 0.07,
+ "n:consensus:base>sft_e3": [
+  4.5,
+  64.0
+ ],
+ "consensus:sft_e2>base": 0.844,
+ "n:consensus:sft_e2>base": [
+  54.0,
+  64.0
+ ],
+ "consensus:sft_e2>sft_e3": 0.43,
+ "n:consensus:sft_e2>sft_e3": [
+  27.5,
+  64.0
+ ],
+ "consensus:sft_e3>base": 0.93,
+ "n:consensus:sft_e3>base": [
+  59.5,
+  64.0
+ ],
+ "consensus:sft_e3>sft_e2": 0.57,
+ "n:consensus:sft_e3>sft_e2": [
+  36.5,
+  64.0
+ ],
+ "judge_a:base>sft_e2": 0.156,
+ "n:judge_a:base>sft_e2": [
+  10.0,
+  64.0
+ ],
+ "judge_a:base>sft_e3": 0.062,
+ "n:judge_a:base>sft_e3": [
+  4.0,
+  64.0
+ ],
+ "judge_a:sft_e2>base": 0.844,
+ "n:judge_a:sft_e2>base": [
+  54.0,
+  64.0
+ ],
+ "judge_a:sft_e2>sft_e3": 0.477,
+ "n:judge_a:sft_e2>sft_e3": [
+  30.5,
+  64.0
+ ],
+ "judge_a:sft_e3>base": 0.938,
+ "n:judge_a:sft_e3>base": [
+  60.0,
+  64.0
+ ],
+ "judge_a:sft_e3>sft_e2": 0.523,
+ "n:judge_a:sft_e3>sft_e2": [
+  33.5,
+  64.0
+ ],
+ "judge_b:base>sft_e2": 0.156,
+ "n:judge_b:base>sft_e2": [
+  10.0,
+  64.0
+ ],
+ "judge_b:base>sft_e3": 0.078,
+ "n:judge_b:base>sft_e3": [
+  5.0,
+  64.0
+ ],
+ "judge_b:sft_e2>base": 0.844,
+ "n:judge_b:sft_e2>base": [
+  54.0,
+  64.0
+ ],
+ "judge_b:sft_e2>sft_e3": 0.445,
+ "n:judge_b:sft_e2>sft_e3": [
+  28.5,
+  64.0
+ ],
+ "judge_b:sft_e3>base": 0.922,
+ "n:judge_b:sft_e3>base": [
+  59.0,
+  64.0
+ ],
+ "judge_b:sft_e3>sft_e2": 0.555,
+ "n:judge_b:sft_e3>sft_e2": [
+  35.5,
+  64.0
+ ]
+}
