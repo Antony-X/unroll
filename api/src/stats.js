@@ -1,5 +1,5 @@
 // The statistics behind a pair's result: the same algorithm as unroll/stats.py (read that file's docstring for
-// what each number means). tests/test_stats_js.py runs this file under Node and compares it with the Python.
+// what each number means). tests/test_stats.py runs this file under Node and compares it with the Python.
 
 export const Z95 = 1.959963984540054;
 

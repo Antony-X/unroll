@@ -1,5 +1,5 @@
-/* Unroll tap, hosted: shared page code (window.Unroll). The same names as web/js/core.js, so the game and the
-   Lab view run on it, but the data is the hand-picked pair set and taps travel over one WebSocket.
+/* Unroll tap, hosted: shared page code (window.Unroll) for the phone page. The data is the hand-picked pair set
+   (worker/pairs.gen.js), and taps travel over one WebSocket.
 
    identity   Unroll.me = {id, name, hue}     id is random and stays on the phone; the name comes from the server
    pairs      await Unroll.pairs.next()       {a, b, flower, pid}: a is shown left, b right (sides are shuffled here)
@@ -44,11 +44,6 @@
   const save = () => store.set(KEY, { id: me.id, name: me.name, hue: me.hue, session, done: Array.from(done), unsent, count: counter });
   /* colour for a handle, readable on both themes */
   U.hueColor = (hue, dark) => `hsl(${hue} ${dark ? "85% 72%" : "72% 46%"})`;
-  const SIM_WORDS = ["Amber", "Azure", "Bold", "Calm", "Coral", "Fair", "Gentle", "Gold", "Jade", "Kind", "Lucky", "Mild", "Misty", "Opal", "Pale", "Proud", "Quiet", "Rosy", "Shy", "Soft", "Sunny", "Velvet", "Warm", "Wild"];
-  const SIM_NAMES = ["Poppy", "Iris", "Tulip", "Peony", "Rose", "Daisy", "Lily", "Aster", "Lotus", "Dahlia", "Violet", "Orchid", "Clover", "Camellia"];
-  const SIM_HUES = [232, 262, 292, 328, 8, 28, 46, 96, 150, 176, 200];
-  const rnd = (n) => Math.floor(Math.random() * n);
-  U.randomHandle = () => ({ name: SIM_WORDS[rnd(SIM_WORDS.length)] + " " + SIM_NAMES[rnd(SIM_NAMES.length)], hue: SIM_HUES[rnd(SIM_HUES.length)] });
 
   // ---- server calls (same origin only)
   U.backend = null;

@@ -2,7 +2,7 @@
    Unroll.qr.matrix(text)             -> array of rows, each an array of booleans (true = dark)
    Unroll.qr.svg(text, {margin: 2})   -> SVG string: viewBox in modules, one <path fill="currentColor"> of the dark
                                          modules, no background. Put it on a light tile: QR codes must be dark on light.
-   Checked by tools/test_qr.py, which decodes the drawn codes with OpenCV. */
+   Checked by tests/test_qr.py, which draws codes with this file under Node.js and decodes them with OpenCV. */
 (function () {
   "use strict";
   const U = (window.Unroll = window.Unroll || {});

@@ -1,4 +1,5 @@
-// Written by tools/build_deploy.py from pairs/pairs_src.json. Do not edit.
+// The pair set of this build, generated from the HackDays pair list (the generator is not in this repository).
+// PAIRS_VERSION must match "pairs" in public/js/config.js; the images are public/assets/pairs/<pair id>{a,b}.jpg.
 // [pair id, null for a pair of two paintings | 0 or 1: the side of the painting in a hidden check]
 export const PAIRS_VERSION = "daa84f7878";
 export const PAIRS = [["p014ca", null], ["p08f89", null], ["p1636d", 0], ["p16ad1", null], ["p1a430", 1], ["p2b426", null], ["p2df17", null], ["p30025", null], ["p3456c", null], ["p3af46", null], ["p4c7c4", null], ["p4d15e", 1], ["p4e89f", null], ["p5c6fe", null], ["p5f708", null], ["p5f84f", 1], ["p7128e", null], ["p74042", null], ["p79467", null], ["p88482", null], ["p91797", null], ["p935f9", 0], ["p96a08", null], ["pa0bb5", null], ["pa87b6", 1], ["paa8ae", null], ["pb3833", null], ["pb4c70", null], ["pba990", null], ["pc00fe", null], ["pc640c", null], ["pcaae3", 0], ["pcbb4e", null], ["pcc185", null], ["pd114a", null], ["pd35fb", null], ["pd8ce6", null], ["pe3f90", null], ["pe96d8", null], ["pf4941", 0]];

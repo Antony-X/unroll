@@ -17,5 +17,6 @@ npx wrangler@4 dev --port 8787 --ip 127.0.0.1     # then open http://127.0.0.1:8
 ```
 
 API: `GET /api/ws?d=<device>` (phone socket), `POST /api/taps` `{"d": device, "taps": [{"p": pair, "w": 0|1, "ms": n}]}`,
-`GET /api/state` (counts per pair, phones, taps, median time to choose). To deploy your own copy, set `origin` in
+`GET /api/state` (counts per pair, phones, taps, median time to choose). `GET /api/ws?role=lab` is a live view socket for
+the Lab board we showed at the demo; that page is not in this folder. To deploy your own copy, set `origin` in
 `public/js/config.js` and `connect-src` in `public/_headers` to your address, then `npx wrangler@4 deploy`.

@@ -1,4 +1,4 @@
-// Unroll tap, hosted on Cloudflare (free plan): static pages in ./dist, and this script for /api/* only.
+// Unroll tap, hosted on Cloudflare (free plan): static pages in ./public, and this script for /api/* only.
 //
 // One Durable Object ("Room", SQLite storage) holds the taps of the current session. Phones talk to it over one
 // WebSocket each (a tap is a small message, not a request), with a plain POST as the fallback. The Lab view gets

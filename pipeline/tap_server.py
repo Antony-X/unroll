@@ -251,7 +251,12 @@ def main():
               f" calibration block {len(H.src.calib)} pairs", flush=True)
     else:
         print(f"blind dev A/B {H.src.name}: {len(H.src.items)} flowers", flush=True)
-    print(f"open http://{lan_ip()}:{a.port}  (same Wi-Fi)  or http://127.0.0.1:{a.port} on this PC", flush=True)
+    if a.host in ("0.0.0.0", "", "::"):
+        print(f"open http://{lan_ip()}:{a.port}  (same Wi-Fi)  or http://127.0.0.1:{a.port} on this PC", flush=True)
+    elif a.host in ("127.0.0.1", "localhost", "::1"):
+        print(f"open http://127.0.0.1:{a.port} on this PC (--host {a.host}: phones cannot reach it)", flush=True)
+    else:
+        print(f"open http://{a.host}:{a.port}", flush=True)
     ThreadingHTTPServer((a.host, a.port), H).serve_forever()
 
 
