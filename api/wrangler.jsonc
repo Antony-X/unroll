@@ -1,0 +1,27 @@
+// Unroll hosted API: https://api.unroll-pitch.workers.dev  (the Worker is named "api" on the account whose
+// workers.dev subdomain is "unroll-pitch").
+//   local:   python api/keys.py dev-vars     (once: a made-up key for local use, in api/.dev.vars, git-ignored)
+//            npx wrangler@4 dev --port 8801 --ip 127.0.0.1
+//   deploy:  npx wrangler@4 deploy            then  python api/keys.py push   (the hashed key list, as a secret)
+// The vote page is imported from ../unroll/static/vote.html, so both servers serve the same file.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "JOBS", "class_name": "Job" },
+      { "name": "ACCOUNTS", "class_name": "Account" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Job", "Account"] }],
+  "ratelimits": [
+    { "name": "IP_LIMIT", "namespace_id": "8801", "simple": { "limit": 1500, "period": 60 } },
+    { "name": "KEY_LIMIT", "namespace_id": "8802", "simple": { "limit": 1200, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
