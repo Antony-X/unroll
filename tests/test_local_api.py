@@ -9,11 +9,13 @@ import json
 import sqlite3
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from tests._support import LocalServer
-from tests.contract import ApiContract
+from tests.contract import PNG_A, ApiContract
 
 import unroll
 
@@ -84,6 +86,137 @@ class LocalServerOnly(unittest.TestCase):
                 listed = json.loads(r.read())
             self.assertEqual([j["id"] for j in listed["jobs"]], [job.id])
             self.assertTrue(listed["jobs"][0]["vote_url"].startswith("http://127.0.0.1:"))
+
+
+def request(url: str, method: str = "GET", body: Any = None, headers: dict[str, str] | None = None,
+            timeout: float = 10) -> tuple[int, dict[str, str], Any]:
+    """A raw request (status, headers, JSON or bytes) with full control over Host and the other headers."""
+    hdrs = dict(headers or {})
+    data = None
+    if body is not None:
+        data, hdrs["Content-Type"] = json.dumps(body).encode(), "application/json"
+    req = urllib.request.Request(url, data=data, method=method, headers=hdrs)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            status, h, raw = r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+    except urllib.error.HTTPError as e:
+        status, h, raw = e.code, {k.lower(): v for k, v in e.headers.items()}, e.read()
+    if h.get("content-type", "").startswith("application/json"):
+        return status, h, json.loads(raw.decode() or "null")
+    return status, h, raw
+
+
+class LocalServerAccess(unittest.TestCase):
+    """Who may call what on a server without a key (unroll/server.py, "Who may call what")."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.server = LocalServer().start()
+        cls.url = cls.server.url
+        cls.host = cls.url.split("//", 1)[1]
+        cls.job = unroll.Client(cls.url).judge([("a", "b")], votes_per_pair=1)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.server.stop()
+
+    def code(self, result: tuple[int, dict[str, str], Any]) -> tuple[int, str | None]:
+        status, _, body = result
+        return status, body["error"]["code"] if isinstance(body, dict) and "error" in body else None
+
+    def test_host_header_must_name_this_server(self) -> None:
+        jid = self.job.id
+        for host in ("evil.example", f"evil.example:{self.server.port}", "127.0.0.1:1", f"localhost.evil.example:{self.server.port}"):
+            for path in ("/", "/v1/health", f"/v/{jid}", f"/v1/jobs/{jid}/next?rater=test-rater-1", f"/v1/jobs/{jid}"):
+                self.assertEqual(self.code(request(self.url + path, headers={"Host": host})), (421, "unknown_host"),
+                                 (host, path))
+        for host in (self.host, f"localhost:{self.server.port}", f"[::1]:{self.server.port}"):
+            self.assertEqual(request(self.url + "/v1/health", headers={"Host": host})[0], 200, host)
+
+    def test_media_links_use_only_a_checked_host(self) -> None:
+        job = unroll.Client(self.url).judge([(unroll.Image(PNG_A, "image/png"), "text")], votes_per_pair=1)
+        try:
+            status, _, d = request(f"{self.url}/v1/jobs/{job.id}/next?rater=test-rater-9", headers={"Host": f"localhost:{self.server.port}"})
+            self.assertEqual(status, 200)
+            urls = [it["url"] for it in (d["pair"]["a"], d["pair"]["b"]) if it["type"] == "image"]
+            self.assertEqual(len(urls), 1)
+            self.assertTrue(urls[0].startswith(f"http://localhost:{self.server.port}/v1/jobs/{job.id}/media/"), urls)
+            self.assertEqual(self.code(request(f"{self.url}/v1/jobs/{job.id}/next?rater=test-rater-9",
+                                               headers={"Host": "attacker.example"})), (421, "unknown_host"))
+        finally:
+            job.delete()
+
+    def test_lab_calls_through_a_proxy_are_refused_votes_are_not(self) -> None:
+        jid = self.job.id
+        for header in ("X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP"):
+            via = {header: "203.0.113.7"}
+            for method, path, body in (("GET", "/v1/jobs", None), ("POST", "/v1/jobs", {"ask": "Q?"}),
+                                       ("GET", f"/v1/jobs/{jid}", None), ("GET", f"/v1/jobs/{jid}/results", None),
+                                       ("GET", f"/v1/jobs/{jid}/votes", None), ("DELETE", f"/v1/jobs/{jid}", None)):
+                self.assertEqual(self.code(request(self.url + path, method, body, via)), (403, "local_only"),
+                                 (header, method, path))
+            self.assertEqual(request(f"{self.url}/v1/jobs/{jid}/next?rater=test-rater-2", headers=via)[0], 200)
+            self.assertEqual(request(f"{self.url}/v/{jid}", headers=via)[0], 200)
+        # a lab page opened through a proxy says where to open it instead of trying to list jobs
+        status, _, page = request(self.url + "/", headers={"X-Forwarded-For": "203.0.113.7"})
+        self.assertEqual(status, 200)
+        self.assertIn(b'"local_only"', page)
+        self.assertIn(f"http://127.0.0.1:{self.server.port}/".encode(), page)
+        self.assertEqual(self.job.status().votes, 0)             # still there, untouched
+
+    def test_api_calls_from_other_web_pages_are_refused(self) -> None:
+        jid = self.job.id
+        evil = {"Origin": "https://evil.example"}
+        self.assertEqual(self.code(request(self.url + "/v1/jobs", "POST", {"ask": "Q?"}, evil)), (403, "cross_origin"))
+        self.assertEqual(self.code(request(f"{self.url}/v1/jobs/{jid}/votes", "POST",
+                                           {"pair_id": "p1", "choice": "a", "rater": "test-rater-3"}, evil)),
+                         (403, "cross_origin"))
+        own = {"Origin": self.url}                                # the server's own pages
+        self.assertEqual(request(f"{self.url}/v1/jobs/{jid}/next?rater=test-rater-3", headers=own)[0], 200)
+        self.assertEqual(request(f"{self.url}/v1/jobs?limit=5", headers=own)[0], 200)
+
+    def test_head_on_the_vote_stream_sends_headers_only(self) -> None:
+        t0 = time.monotonic()
+        status, headers, body = request(f"{self.url}/v1/jobs/{self.job.id}/stream", "HEAD", timeout=5)
+        self.assertEqual((status, body), (200, b""))
+        self.assertTrue(headers["content-type"].startswith("text/event-stream"))
+        self.assertLess(time.monotonic() - t0, 3)
+
+    def test_the_rules_for_a_phone_on_the_wifi(self) -> None:
+        """No test here binds a LAN address (that can raise a firewall prompt), so this drives the handler's checks
+        directly with the addresses a phone on the Wi-Fi would have."""
+        from email.message import Message
+        from types import SimpleNamespace
+
+        from unroll.server import Handler, Problem
+
+        def handler(peer: str, host: str, key: str | None = None, **headers: str) -> Handler:
+            h = object.__new__(Handler)
+            h.client_address = (peer, 50000)
+            h.headers = Message()
+            h.headers["Host"] = host
+            for k, v in headers.items():
+                h.headers[k.replace("_", "-")] = v
+            h.key, h.public_url, h.public_host, h.host_names = key, "http://192.168.1.5:8800", None, frozenset()
+            h.server = SimpleNamespace(server_address=("0.0.0.0", 8800))
+            h.connection = SimpleNamespace(getsockname=lambda: ("192.168.1.5", 8800))
+            return h
+
+        phone = handler("192.168.1.20", "192.168.1.5:8800")
+        self.assertEqual(phone._check_host(), "192.168.1.5:8800")     # the address it reached: accepted
+        self.assertFalse(phone._is_local())
+        with self.assertRaises(Problem) as cm:
+            phone._require_key()
+        self.assertEqual((cm.exception.status, cm.exception.code), (403, "local_only"))
+        handler("192.168.1.20", "192.168.1.5:8800", key="k", Authorization="Bearer k")._require_key()   # with the key
+        with self.assertRaises(Problem) as cm:                          # another address of the LAN: not this server
+            handler("192.168.1.20", "192.168.1.9:8800")._check_host()
+        self.assertEqual(cm.exception.status, 421)
+        mapped = handler("::ffff:127.0.0.1", "127.0.0.1:8800")          # IPv4 loopback on a dual-stack socket
+        mapped.connection = SimpleNamespace(getsockname=lambda: ("::ffff:127.0.0.1", 8800, 0, 0))
+        self.assertTrue(mapped._is_local())
+        self.assertFalse(handler("127.0.0.1", "192.168.1.5:8800")._is_local())   # a loopback peer naming the LAN
+        self.assertFalse(handler("127.0.0.1", "127.0.0.1:8800", X_Forwarded_For="203.0.113.7")._is_local())
 
 
 if __name__ == "__main__":

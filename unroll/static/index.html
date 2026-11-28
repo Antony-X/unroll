@@ -78,14 +78,22 @@ footer { margin-top: 32px; color: var(--faint); font-size: 13px; max-width: 760p
     return c;
   }
   async function refresh() {
-    if (auth === "key") {
+    if (auth === "key" || auth === "local_only") {
       empty.hidden = false;
-      empty.textContent = "This server needs an API key for lab-side calls, so this page cannot list jobs. Open a job's vote_url directly.";
+      empty.textContent = auth === "key"
+        ? "This server needs an API key for lab-side calls, so this page cannot list jobs. Open a job's vote_url directly."
+        : "This page lists jobs only on the computer that runs the server: open " + "__LOCAL__" + " there. Phones on " +
+          "this Wi-Fi vote through the links it shows.";
       return;
     }
     try {
       var res = await fetch("/v1/jobs?limit=100", { cache: "no-store" });
       var d = await res.json();
+      if (!res.ok) {
+        empty.hidden = false;
+        empty.textContent = (d && d.error && d.error.message) || ("HTTP " + res.status);
+        return;
+      }
       var jobs = d.jobs || [];
       document.getElementById("n").textContent = jobs.length ? String(jobs.length) : "";
       jobsEl.replaceChildren.apply(jobsEl, jobs.map(card));

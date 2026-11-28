@@ -38,7 +38,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         info = json.loads(r.stdout)
         self.assertEqual((info["ok"], info["backend"], info["version"]), (True, "local", unroll.__version__))
-        r = cli("health", f"http://127.0.0.1:{free_port(8900)}")
+        r = cli("health", f"http://127.0.0.1:{free_port()}")
         self.assertEqual(r.returncode, 1)
         self.assertIn("cannot reach", r.stderr)
 

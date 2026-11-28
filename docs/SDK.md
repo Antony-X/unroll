@@ -25,7 +25,8 @@ The HTTP API underneath is documented in [API.md](API.md).
 - **Not live:** the plan is to show pairs inside ad slots of mobile games, so that players become the raters. That
   network does not exist yet. There are no customers yet.
 - **Keys:** the hosted API needs an API key. Keys are made by hand by the Unroll team (`api/keys.py`); there is no
-  sign-up page. The local server needs no key unless you set one.
+  sign-up page. The local server needs no key for programs on its own computer; see
+  [Who can reach it](#who-can-reach-it).
 
 ## Install
 
@@ -182,7 +183,7 @@ Every error is an `unroll.UnrollError`:
 | `APIError` | the server answered with an error; has `.status`, `.code`, `.message`, `.details`, `.retry_after` |
 | `InvalidRequestError` | 400, 405, 411, 413, 415, 422: the request is wrong; the message says which field and why |
 | `AuthenticationError` | 401: a missing or unknown API key |
-| `PermissionDeniedError` | 403: for example, this key already has the maximum number of live jobs |
+| `PermissionDeniedError` | 403: for example, this key already has the maximum number of live jobs, or a lab call reached a local server without a key from another computer |
 | `NotFoundError` | 404: no such job, or it expired, or it belongs to another key |
 | `ConflictError` | 409: for example, this rater already voted on this pair |
 | `RateLimitError` | 429: too many requests; `.retry_after` says how long to wait |
@@ -229,12 +230,31 @@ unroll serve [--host 0.0.0.0] [--port 8800] [--data unroll-data] [--public-url U
   page lists the jobs with their vote links and QR codes.
 - Keeps jobs, pairs and votes in `<data>/unroll.sqlite3`, and uploaded files in `<data>/media/`. Expired jobs are
   deleted at start-up and while the server runs.
-- Without a key, anyone who can reach the port can create and read jobs. That is fine on your own Wi-Fi. To require
-  a key, set `UNROLL_SERVE_KEY` (better than `--key`, which other programs on the computer can see) and pass
-  `api_key=` in the client. Vote pages and vote calls never need a key.
 - Vote links use this computer's Wi-Fi address (or `127.0.0.1` with `--host 127.0.0.1`). Behind a tunnel, pass
   `--public-url https://...`.
 - `unroll health [URL]` checks a server.
+
+### Who can reach it
+
+| Calls | Without a key | With `UNROLL_SERVE_KEY` (or `--key`) |
+|---|---|---|
+| Voter calls: the vote page `/v/<job>`, `GET .../next`, `POST .../votes`, a job's media | anyone who can reach the port | the same, no key needed |
+| Lab calls: create, list, read and delete jobs, add pairs, upload, results, `GET .../votes`, the stream; the lab page's job list | programs on this computer only | anyone who sends `Authorization: Bearer <key>` |
+
+"On this computer" means the request comes from a loopback address, names a loopback host (`127.0.0.1`,
+`localhost`, `[::1]`) and carries no proxy header (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`,
+`CF-Connecting-IP`, ...). So a phone or laptop on the same Wi-Fi can vote but cannot list, read or delete your jobs
+(403 `local_only`), and neither can anyone coming through an HTTP tunnel. A raw TCP tunnel cannot be told apart from
+this computer, so the server prints a warning when you pass `--public-url` without a key: set one when the address
+is public, and pass it in the client as `api_key=`. `UNROLL_SERVE_KEY` is better than `--key`, which other programs
+on the computer can see.
+
+Two more checks cover web pages open in your browser. Every request must name this server in its `Host` header:
+`localhost`, a loopback address, the address the request arrived on, the `--host` name, or the `--public-url` host,
+with this port. Anything else gets 421 `unknown_host`, which stops DNS rebinding (a page pointing a name it owns at
+`127.0.0.1`). And an API call that carries an `Origin` header must come from this server's own pages (403
+`cross_origin`). Links to uploaded files are built from the checked `Host` (or the `--public-url`), never from an
+unchecked one.
 
 ## Examples
 

@@ -174,7 +174,7 @@ class ClientAgainstFakeServer(unittest.TestCase):
                                    "metadata": {"k": 1}})
 
     def test_network_errors(self) -> None:
-        dead = unroll.Client(f"http://127.0.0.1:{free_port(8900)}", timeout=2, retries=1, backoff=0.01)
+        dead = unroll.Client(f"http://127.0.0.1:{free_port()}", timeout=2, retries=1, backoff=0.01)
         with self.assertRaises(unroll.NetworkError) as cm:
             dead.health()
         self.assertIn("cannot reach", str(cm.exception))

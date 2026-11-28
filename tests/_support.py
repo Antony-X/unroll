@@ -25,16 +25,11 @@ import unroll  # noqa: E402
 DEMO_IMG = REPO / "run" / "rounds" / "demo" / "img"
 
 
-def free_port(start: int = 8800, span: int = 200) -> int:
-    """The first port from `start` up that nothing listens on (the machine's other servers use 8000, 8765, 8766)."""
-    for port in range(start, start + span):
-        with socket.socket() as s:
-            try:
-                s.bind(("127.0.0.1", port))
-                return port
-            except OSError:
-                continue
-    raise RuntimeError(f"no free port in {start}..{start + span}")
+def free_port() -> int:
+    """A port on 127.0.0.1 that nothing listens on right now, picked by the operating system."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
 
 
 def wav_tone(freq: float, seconds: float = 0.5, rate: int = 8000) -> bytes:

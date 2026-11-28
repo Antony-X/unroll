@@ -9,7 +9,7 @@ Two servers implement the same API:
 | | Base URL | Auth | Code |
 |---|---|---|---|
 | Hosted | `https://api.unroll-pitch.workers.dev` | an API key, for lab-side calls | [`api/`](../api): a Cloudflare Worker, one Durable Object (SQLite) per job |
-| Local | `http://<your computer>:8800` (`unroll serve`) | none, unless you start it with a key | [`unroll/server.py`](../unroll/server.py): Python standard library, SQLite |
+| Local | `http://<your computer>:8800` (`unroll serve`) | without a key, lab-side calls only from that computer; with a key, the key | [`unroll/server.py`](../unroll/server.py): Python standard library, SQLite |
 
 What is real today: both servers work, and the vote pages work on phones. Votes come from whoever opens a vote link.
 The planned source of raters, ad slots in mobile games, is not live, and there are no customers yet.
@@ -29,8 +29,8 @@ The planned source of raters, ad slots in mobile games, is not live, and there a
 
 Every example below was run with curl against the hosted API on 2026-11-28, in one session on one job, and its output
 is pasted unedited (`python -m json.tool` only indents it). The votes were cast by a test rater named
-`test-rater-docs`, and the job was deleted at the end. The same commands work against a local server, which needs no
-key. The examples use bash syntax and two variables:
+`test-rater-docs`, and the job was deleted at the end. The same commands work against a local server, which needs no key
+when you run them on its computer. The examples use bash syntax and two variables:
 
 ```bash
 BASE=https://api.unroll-pitch.workers.dev       # or http://127.0.0.1:8800 for `unroll serve`
@@ -42,8 +42,12 @@ UNROLL_API_KEY=...                              # your key (the local server ign
 **Auth.** Lab-side calls send `Authorization: Bearer <key>`. On the hosted API, creating, listing, reading, changing
 and deleting jobs need a key, and a job is visible only to the key that made it (another key gets 404). Rater-side
 calls (the vote page, `next`, casting a vote, and fetching a job's files) need no key: anyone with the job id can
-vote. The local server needs no key unless it was started with `UNROLL_SERVE_KEY` (or `--key`). Hosted keys are
-stored only as SHA-256 hashes, in a Wrangler secret; they are made by hand with `api/keys.py`.
+vote. The local server started without a key accepts lab-side calls only from programs on its own computer
+(`http://127.0.0.1:<port>`, not through a proxy or tunnel) and answers 403 `local_only` to the rest; started with
+`UNROLL_SERVE_KEY` (or `--key`) it accepts them from anywhere with that key. The local server also refuses a `Host`
+header that does not name it (421) and API calls from other web pages (403 `cross_origin`); see
+[SDK.md, "Who can reach it"](SDK.md#who-can-reach-it). Hosted keys are stored only as SHA-256 hashes, in a Wrangler
+secret; they are made by hand with `api/keys.py`.
 
 **JSON.** Request bodies are JSON with `Content-Type: application/json` and a `Content-Length` (curl sets both).
 Unknown fields are refused, so typos fail loudly. Times are ISO 8601 in UTC. Ids are strings: jobs `j_` plus 16
@@ -62,6 +66,8 @@ characters, files `m_` plus 16, pairs whatever you chose (1 to 64 characters fro
 | 400 | `invalid_json` | the body is not JSON |
 | 401 | `unauthorized` | no key, or an unknown key, where one is needed |
 | 403 | `job_limit_reached` | hosted: this key already has 20 live jobs |
+| 403 | `local_only` | local, without a key: a lab-side call from another computer or through a proxy |
+| 403 | `cross_origin` | local: an API call from a web page the server did not serve |
 | 404 | `not_found` | no such job (never existed, expired, deleted, or another key's), file or route |
 | 404 | `pair_not_found` | a vote names a pair the job does not have |
 | 405 | `method_not_allowed` | the message lists the methods the route takes |
@@ -71,6 +77,7 @@ characters, files `m_` plus 16, pairs whatever you chose (1 to 64 characters fro
 | 411 | `length_required` | a body without `Content-Length` |
 | 413 | `payload_too_large`, `too_many_pairs`, `job_media_full` | over one of the [limits](#limits) |
 | 415 | `unsupported_media_type` | the wrong `Content-Type`, or a file that is not what its type says |
+| 421 | `unknown_host` | local: the `Host` header names some other server |
 | 429 | `rate_limited` | hosted: too many requests; wait `Retry-After` seconds |
 | 500 | `internal` | a bug; the request may be retried |
 | 503 | `busy` | hosted: a request with the same `Idempotency-Key` is still running; retry after `Retry-After` |

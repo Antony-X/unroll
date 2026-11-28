@@ -6,9 +6,17 @@
 Phones on the same Wi-Fi open the vote link it hands out (http://<this computer's LAN address>:<port>/v/<job>).
 Jobs, pairs and votes are kept in <data>/unroll.sqlite3 and uploaded files in <data>/media/<job>/.
 
-By default there is no API key: anyone who can reach the port can create and read jobs, which is fine on your own
-Wi-Fi and not fine on a shared one. Pass --key (or set UNROLL_SERVE_KEY) to require
-"Authorization: Bearer <key>" on every lab-side call. The vote page and the vote calls never need a key.
+Who may call what:
+  voter calls    the vote page (/v/<job>), GET /v1/jobs/<job>/next, POST /v1/jobs/<job>/votes and the job's media.
+                 Open to anyone who can reach the port: that is how phones on the Wi-Fi vote.
+  lab calls      everything else under /v1/jobs: create, list, read, delete, add pairs, upload, results, the vote
+                 feed. Without a key they are accepted only from programs on this computer (a loopback address,
+                 a loopback Host header, no proxy headers such as X-Forwarded-For), so a phone or a laptop on the
+                 same Wi-Fi cannot read or delete your jobs. With --key (or UNROLL_SERVE_KEY) they are accepted from
+                 anywhere with "Authorization: Bearer <key>".
+Every request must name this server in its Host header (localhost, a loopback address, the address the request
+arrived on, the --host name or the --public-url host): that stops web pages from reaching the server through DNS
+rebinding. API requests that carry an Origin header must come from this server's own pages.
 
 The hosted API (api/ in this repo) implements the same endpoints; docs/API.md documents both.
 """
@@ -16,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import random
@@ -69,6 +78,10 @@ JOB_ID_RE = re.compile(r"^j_[a-z0-9]{16}$")
 MEDIA_ID_RE = re.compile(r"^m_[a-z0-9]{16}$")
 ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"      # no 0/o, 1/l: ids are read aloud and typed
 DEFAULT_ASK = "Which is better?"
+# set by HTTP proxies and tunnels: a request carrying one did not start on this computer, whatever its socket says
+FORWARD_HEADERS = ("Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP", "CF-Connecting-IP",
+                   "True-Client-IP")
+HOST_RE = re.compile(r"(\[[0-9A-Fa-f:.]{2,45}\]|[A-Za-z0-9.\-]{1,253})(?::(\d{1,5}))?")
 METHOD = ("Per pair: votes for A and B (skips are not votes); winner by majority; interval_a = Wilson 95% interval "
           "for the share of raters preferring A; p_a_better = P(share > 1/2) under a uniform Beta(1,1) prior; "
           "confidence = max(p_a_better, 1 - p_a_better). Assumes independent votes from one rater population.")
@@ -156,6 +169,30 @@ def check_pair(value: Any, where: str, media: dict[str, str]) -> tuple[str | Non
     if json_size(meta) > LIMITS["pair_metadata_bytes"]:
         raise Problem(400, "invalid_request", f"{where}.metadata: larger than {LIMITS['pair_metadata_bytes']} bytes of JSON")
     return pid, check_item(value["a"], f"{where}.a", media), check_item(value["b"], f"{where}.b", media), meta
+
+
+def ip_of(text: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    """An IP address from text ("::ffff:1.2.3.4" counts as 1.2.3.4), or None if the text is a name."""
+    try:
+        ip = ipaddress.ip_address(text.strip("[]").split("%")[0])
+    except ValueError:
+        return None
+    return ip.ipv4_mapped if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped else ip
+
+
+def split_host(value: str, default_port: int = 80) -> tuple[str, int] | None:
+    """A Host header ("name", "name:port", "[v6]:port") as (lowercase name or address, port), or None if malformed."""
+    m = HOST_RE.fullmatch(value or "")
+    if not m:
+        return None
+    name = m.group(1).lower()
+    name = name[1:-1] if name.startswith("[") else name
+    return name, int(m.group(2)) if m.group(2) else default_port
+
+
+def is_loopback_name(name: str) -> bool:
+    ip = ip_of(name)
+    return name == "localhost" or (ip is not None and ip.is_loopback)
 
 
 def int_field(body: dict, name: str, default: int, lo: int, hi: int) -> int:
@@ -571,6 +608,8 @@ class Handler(BaseHTTPRequestHandler):
     service: Service
     public_url: str
     fixed_public_url = False
+    host_names: frozenset[str] = frozenset()        # names (not addresses) this server answers to: --host
+    public_host: tuple[str, int] | None = None      # the --public-url host and port, if one was given
     key: str | None
     quiet = False
 
@@ -601,13 +640,50 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
+    def _check_host(self) -> str:
+        """Refuse a request whose Host header names some other server; return the header. A web page can point a
+        name it owns at 127.0.0.1 (DNS rebinding) and then read this server as if it were its own; the Host header
+        is the one thing such a request cannot fake, so only names and addresses of this server are accepted."""
+        host = self.headers.get("Host") or ""
+        hp = split_host(host)
+        if hp is None:
+            raise Problem(400, "invalid_host", "send a Host header naming this server")
+        name, port = hp
+        if hp == self.public_host:
+            return host
+        ip, ours = ip_of(name), ip_of(self.connection.getsockname()[0])
+        if port == self.server.server_address[1] and (
+                is_loopback_name(name) or name in self.host_names or (ip is not None and ip == ours)):
+            return host
+        raise Problem(421, "unknown_host", f"this server does not answer to the name {name!r}. Use its address "
+                      f"(for example {self.public_url}), or start it with --public-url for another name")
+
+    def _is_local(self) -> bool:
+        """True only for a request from a program on this computer that came straight here, not through a proxy or a
+        tunnel (those run on this computer too, so the socket address alone does not tell)."""
+        ip = ip_of(self.client_address[0])
+        if ip is None or not ip.is_loopback or any(self.headers.get(h) for h in FORWARD_HEADERS):
+            return False
+        hp = split_host(self.headers.get("Host") or "")
+        return hp is not None and is_loopback_name(hp[0])
+
+    def _check_origin(self, host: str) -> None:
+        """API calls sent by a web page carry an Origin header; accept only this server's own pages."""
+        origin = (self.headers.get("Origin") or "").lower().rstrip("/")
+        if not origin:
+            return
+        own = {f"http://{host.lower()}"}
+        if self.fixed_public_url:
+            u = urlsplit(self.public_url)
+            own.add(f"{u.scheme}://{u.netloc}".lower())
+        if origin not in own:
+            raise Problem(403, "cross_origin", "API calls from other web pages are refused")
+
     def _origin(self) -> str:
         """The address this client used to reach us, for links to uploaded files: the --public-url when one was
-        given (e.g. a tunnel), else the request's Host header (a phone on Wi-Fi and this PC use different ones)."""
-        host = self.headers.get("Host") or ""
-        if self.fixed_public_url or not re.match(r"^[A-Za-z0-9.\-\[\]:]{1,255}$", host):
-            return self.public_url
-        return f"http://{host}"
+        given (e.g. a tunnel), else the request's Host header, which _check_host has accepted (a phone on Wi-Fi and
+        this PC use different ones)."""
+        return self.public_url if self.fixed_public_url else f"http://{self.headers['Host']}"
 
     def _body(self, cap: int) -> bytes:
         length = self.headers.get("Content-Length")
@@ -630,7 +706,13 @@ class Handler(BaseHTTPRequestHandler):
             raise Problem(400, "invalid_json", f"the body is not valid JSON ({e})") from None
 
     def _require_key(self) -> None:
+        """Gate for lab calls: the API key when the server has one, else the request must come from this computer."""
         if not self.key:
+            if not self._is_local():
+                port = self.server.server_address[1]
+                raise Problem(403, "local_only", "this server has no API key, so lab calls (create, read, list, delete "
+                              f"jobs, upload, results) are accepted only from this computer (http://127.0.0.1:{port}). "
+                              "To allow them from elsewhere, restart it with UNROLL_SERVE_KEY set")
             return
         auth = self.headers.get("Authorization") or ""
         given = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
@@ -663,6 +745,9 @@ class Handler(BaseHTTPRequestHandler):
         path = url.path.rstrip("/") or "/"
         query = {k: v[-1] for k, v in parse_qs(url.query).items()}
         try:
+            host = self._check_host()
+            if path.startswith("/v1/"):
+                self._check_origin(host)
             self._dispatch(method, path, query)
         except Problem as p:
             self._json(p.status, p.body())
@@ -677,8 +762,10 @@ class Handler(BaseHTTPRequestHandler):
         parts = path.strip("/").split("/") if path != "/" else []
 
         if method == "GET" and path == "/":
+            auth = "key" if self.key else "none" if self._is_local() else "local_only"
+            here = f"http://127.0.0.1:{self.server.server_address[1]}/"
             html, csp = _csp_page("index.html", {"/*QR_JS*/": (STATIC / "qr.js").read_text(encoding="utf-8"),
-                                                 "__AUTH__": "key" if self.key else "none"})
+                                                 "__AUTH__": auth, "__LOCAL__": here})
             return self._bytes(200, html, "text/html; charset=utf-8", {"Content-Security-Policy": csp, "Cache-Control": "no-store"})
         if method == "GET" and len(parts) == 2 and parts[0] == "v":
             html, csp = _csp_page("vote.html")
@@ -770,6 +857,8 @@ class Handler(BaseHTTPRequestHandler):
                      ("X-Content-Type-Options", "nosniff"), ("X-Robots-Tag", "noindex, nofollow"), ("Connection", "close")):
             self.send_header(k, v)
         self.end_headers()
+        if self.command == "HEAD":            # the headers a GET would get, and no stream
+            return
         self.wfile.write(b"retry: 3000\n\n")
         self.wfile.flush()
         while True:
@@ -811,14 +900,25 @@ def lan_ip() -> str:
 
 def make_server(host: str = "0.0.0.0", port: int = 8800, data_dir: str | Path = "unroll-data",
                 public_url: str | None = None, key: str | None = None, quiet: bool = False) -> ThreadingHTTPServer:
-    """Build (but do not start) the local server. Call .serve_forever() on the result, .shutdown() to stop."""
-    fixed = public_url is not None
+    """Build (but do not start) the local server. Call .serve_forever() on the result, .shutdown() to stop.
+    port=0 takes a free port; server.server_address[1] says which."""
+    if public_url is not None:
+        u = urlsplit(public_url)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            raise ValueError(f"public_url must be an http:// or https:// address, got {public_url!r}")
+    handler = type("BoundHandler", (Handler,), {"service": None, "key": key or None, "quiet": quiet})
+    server = _Server((host, port), handler)            # take the port first: a failed start leaves no data folder
+    port = server.server_address[1]
+    handler.fixed_public_url = public_url is not None   # type: ignore[attr-defined]
     if public_url is None:
         shown = lan_ip() if host in ("0.0.0.0", "", "::") else ("127.0.0.1" if host in ("localhost",) else host)
         public_url = f"http://{shown}:{port}"
-    handler = type("BoundHandler", (Handler,), {"service": None, "public_url": public_url.rstrip("/"),
-                                               "fixed_public_url": fixed, "key": key or None, "quiet": quiet})
-    server = _Server((host, port), handler)            # take the port first: a failed start leaves no data folder
+    else:
+        u = urlsplit(public_url)
+        handler.public_host = (u.hostname.lower(), u.port or (443 if u.scheme == "https" else 80))  # type: ignore
+    handler.public_url = public_url.rstrip("/")         # type: ignore[attr-defined]
+    handler.host_names = frozenset() if ip_of(host) is not None or host in ("", "localhost") \
+        else frozenset({host.lower()})                  # type: ignore[attr-defined]
     try:
         handler.service = Service(Path(data_dir))       # type: ignore[attr-defined]
     except BaseException:
