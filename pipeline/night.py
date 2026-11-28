@@ -23,7 +23,7 @@ from judge import consensus, rank_group
 from render import render_many
 
 PY = sys.executable
-SCRIPTS = NIGHT / "scripts"
+SCRIPTS = Path(__file__).resolve().parent
 DRY = os.environ.get("NIGHT_DRY") == "1"      # integration test: 0.8B model, tiny sizes, everything under night/dry/
 WORK = NIGHT / "dry" if DRY else NIGHT
 MODEL = "0.8b" if DRY else "9b"

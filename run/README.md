@@ -1,6 +1,7 @@
 # Records of the overnight run
 
-Small JSON records of our run (28 Nov 2026), enough to rebuild every number with `python pipeline/report.py`.
+These JSON records capture the overnight prototype. AI judges stood in for people during practice, and our team voted
+in a separate training round. Run `python pipeline/report.py` from the repo root to rebuild the report.
 
 - `prompts/`: the train, dev and test flower lists.
 - `eval/<checkpoint>/assessed.json`: every evaluation try: flower, seed, length, whether the code ran, paint coverage,
@@ -12,4 +13,5 @@ Small JSON records of our run (28 Nov 2026), enough to rebuild every number with
 - `state.json`: the accepted chain of checkpoints.
 - `rounds/demo/`: 12 paintings of our model (3 practice flowers) for the tap server quickstart.
 
-Judge slots are named `judge_a`, `judge_b` and `audit` here. Image files, model sketches and taps are not included.
+Judge slots are named `judge_a`, `judge_b` and `audit` here. The full image sets, model sketches and raw taps are outside
+this archive.

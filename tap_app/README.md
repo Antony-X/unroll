@@ -1,7 +1,8 @@
 # Tap app
 
-The phone page from [tap.unroll-pitch.workers.dev](https://tap.unroll-pitch.workers.dev): two paintings of one flower,
-one tap for the nicer one, ten pairs a round. Every painting is by our model.
+This folder contains a local build of the phone voting app. Voters pick between paintings of the same flower from our
+model. The [hosted demo](https://tap.unroll-pitch.workers.dev) counts votes for the demo. Our team’s votes for training
+went through the [Python vote server](../pipeline/tap_server.py).
 
 - `worker/index.js`: one Cloudflare Worker plus one Durable Object (SQLite). Phones send taps over a WebSocket (a plain
   POST as fallback). Names are made on the server from word lists, so nothing a phone sends can reach a screen.

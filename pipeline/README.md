@@ -1,8 +1,9 @@
 # The practice loop
 
-The code of our overnight run, as it ran, with three changes for this public copy: paths point at this repo
-(`UNROLL_RUN_DIR`, default `run/`), the AI judges are plug-in commands instead of named services, and the tap server
-gained a read-only `GET /api/results` and a `--host` flag.
+This is the code behind our overnight prototype. AI judges stood in for people during the practice rounds. Our team
+voted in a separate training round using the local tap server. The public copy uses plug-in judge commands and adds a
+read-only `GET /api/results` endpoint and a `--host` flag to the tap server. Run data defaults to `run/` and can be
+redirected with `UNROLL_RUN_DIR`.
 
 ```
 make_prompts.py   the three prompt splits: 96 train, 16 dev, 16 test; a species never repeats across splits
@@ -48,7 +49,10 @@ training stage, the rendered images of every try, the raw judge replies and the 
 
 ## Running it
 
-Rebuilding the numbers needs nothing but Python: `python pipeline/report.py`.
-A full run needs a large GPU (ours had 32 GB), `pip install -r requirements.txt`, `python -m playwright install msedge`,
-judge commands, and example sketches in `<run>/data/sft_starter.jsonl` (rows `{"subject", "code", "teacher", "id"}`).
-Then `python pipeline/night.py`. `NIGHT_DRY=1` runs a small integration test with Qwen3.5-0.8B under `<run>/dry/`.
+From the repository root, `python pipeline/report.py` rebuilds the report from the archived records.
+
+For a fresh training run, set `UNROLL_RUN_DIR` to a separate folder and copy in `run/prompts/`. The checked-in `run/`
+contains archive state for checkpoints stored elsewhere. The orchestrator needs a CUDA GPU, the packages in
+`requirements.txt`, Microsoft Edge for rendering, the Qwen base model in the Hugging Face cache, configured judge
+commands, and example sketches in `<run>/data/sft_starter.jsonl` (rows `{"subject", "code", "teacher", "id"}`).
+Once those inputs are available, the training entry point is `python pipeline/night.py`.
