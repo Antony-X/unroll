@@ -31,7 +31,7 @@ A unit test can tell an AI agent whether its code works. People can tell it whic
 ## Built at HackDays 2026
 
 - **Voting app.** Pick between two AI outputs and see your vote count. Hidden check pairs help flag careless taps. The hosted app counts demo votes. [App code](tap_app/)
-- **Training prototype.** A 9B open model learns to paint watercolour flowers as code, in rounds: it paints, its tries are picked, it trains on the winners, and a check on held-out flowers keeps or rolls back each update. Before training it finished 0 of 16 test flowers on its first try; the published model finishes 16 of 16. [Training code](pipeline/) · [Run report](run/REPORT_numbers.md) · [Published model adapter](https://huggingface.co/Antony-X/unroll-flower-painter)
+- **Training prototype.** Our four-person HackDays team built a training loop for a 9B model that paints watercolour flowers by writing code. Across the full run, first-try valid renders went from **0 of 16** held-out flowers for the base model to **16 of 16** for the published adapter. AI judges ranked the practice rounds. Live human choices supplied the final update. [Training code](pipeline/) · [Run report](run/REPORT_numbers.md) · [Published model adapter](https://huggingface.co/Antony-X/unroll-flower-painter)
 - **SDK and API.** `unroll.judge(pairs, ask=...)` sends pairs of your model's tries to people and streams their votes back while your code runs, through a local server or the hosted API. [SDK](docs/SDK.md) · [HTTP API](docs/API.md)
 
 ## Python SDK and HTTP API
@@ -107,7 +107,7 @@ and completion by recruited cohort. [Benchmark and results](research/) · [Pilot
 
 ## What's next
 
-Pilot short voting prompts in rewarded ad slots in mobile games. We will measure vote quality from real players. We also plan to pilot the training integration with an AI lab.
+Our first mobile-game pilot aims to collect **25,000 preference votes from real players** through rewarded ad slots. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. A separate lab pilot will test whether those preferences improve a model on the lab's own evaluation.
 
 ## Team
 
