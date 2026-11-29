@@ -12,7 +12,7 @@ from examples.live_training_loop import PARTS, ToyPolicy
 class BrowserPolicyTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js required for the browser policy comparison")
     def test_browser_matches_training_loop(self):
-        html = (Path(__file__).resolve().parents[1] / "docs/demo/index.html").read_text(encoding="utf-8")
+        html = (Path(__file__).resolve().parents[1] / "examples/reply_training.html").read_text(encoding="utf-8")
         script = re.search(r"<script>(.*?)</script>", html, re.DOTALL).group(1)
         # Hold off page initialization so the actual browser math runs on Node without a DOM.
         math_script = script.partition("const storageKey =")[0]

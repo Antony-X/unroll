@@ -12,17 +12,16 @@ We plan to reach players through mobile games. Picture a player earning an extra
 
 <div align="center">
 
-[**Website**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
+[**See the demo**](https://tap.unroll-pitch.workers.dev/) &nbsp;·&nbsp;
+[**Landing page**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
 [**Pitch deck**](https://brief.unroll-pitch.workers.dev) &nbsp;·&nbsp;
-[**Train a model with one vote**](https://antony-x.github.io/unroll/) &nbsp;·&nbsp;
-[**Vote on paintings**](https://tap.unroll-pitch.workers.dev) &nbsp;·&nbsp;
 [**Model on Hugging Face**](https://huggingface.co/Antony-X/unroll-flower-painter)
 
 <br>
 
 <a href="https://tap.unroll-pitch.workers.dev"><img src="docs/tap-demo.png" width="300" alt="The Unroll voting app on a phone: two watercolour sunflowers painted by our model under the question Which is better?"></a>
 
-<sub>The flower gallery collects demo votes. To see a vote change a model immediately, <a href="https://antony-x.github.io/unroll/">try the reply model</a>.</sub>
+<sub>Try the vote we plan to offer players in a rewarded ad. This demo uses paintings from our training run. Tap the one you prefer.</sub>
 
 </div>
 
@@ -44,18 +43,6 @@ The flower demo checks vote quality separately from taste. Occasionally it pairs
 - **Training prototype.** Our four-person HackDays team built a training loop for a 9B model that paints watercolour flowers by writing code. Across the full run, first-try valid renders went from **0 of 16** held-out flowers for the base model to **16 of 16** for the published adapter. AI judges ranked the practice rounds. Live human choices supplied the final update. [Training code](pipeline/) · [Run report](run/REPORT_numbers.md) · [Published model adapter](https://huggingface.co/Antony-X/unroll-flower-painter)
 - **SDK and API.** `unroll.judge(pairs, ask=...)` sends pairs of your model's tries to people and streams their votes back while your code runs, through a local server or the hosted API. [SDK](docs/SDK.md) · [HTTP API](docs/API.md)
 
-## Try one vote end to end
-
-Choose between two support replies in the [browser training demo](https://antony-x.github.io/unroll/). Your choice updates a 27-reply policy in your tab and shows how the probabilities of both replies changed. Draw another pair to sample the updated policy. The flower model has a separate [blind comparison of all 16 held-out prompts](https://antony-x.github.io/unroll/flowers.html) with the original paintings and archived verdicts.
-
-To try the same training rule through the SDK and HTTP API, open a terminal at the repository root and start `python -m unroll serve --host 127.0.0.1`. In a second terminal run the example.
-
-```bash
-python examples/live_training_loop.py --url http://127.0.0.1:8800 --rounds 2 --pairs 1 --votes 1
-```
-
-Open the link printed for each round and choose a support reply. The terminal shows the incoming vote, the updated probabilities and the most likely reply. This small policy runs on a laptop with Python alone. The 9B flower experiment has its own [training records](run/data/).
-
 ## Python SDK and HTTP API
 
 Send pairs of your model's tries and a question; people open a link and tap the better one; their votes stream back
@@ -71,9 +58,9 @@ unroll serve                      # local server + phone vote page on your Wi-Fi
 from pathlib import Path
 import unroll
 
-img = Path("run/rounds/demo/img")                  # two paintings by our model, and two replies
-job = unroll.judge([(img / "train12_p0.png", img / "train12_p1.png"), ("Sure! Happy to help.", "What do you want?")],
-                   ask="Which one is better?", votes_per_pair=3)
+img = Path("run/rounds/demo/img")
+job = unroll.judge([(img / "train12_p0.png", img / "train12_p1.png")],
+                   ask="Which painting do you prefer?", votes_per_pair=3)
 print(job.vote_url)                               # open on a phone, or share
 for vote in job.stream(timeout=600):              # votes as people cast them
     print(vote.pair_id, vote.choice)
@@ -99,7 +86,7 @@ customers yet.
 - `python -m unittest discover -s tests -t . -v` runs the tests; `examples/` has a quickstart and a toy live
   training loop that learns from real votes
 
-## The flower demo
+## Run the voting demo locally
 
 From the repo root, start the local voting demo from the HackDays run. It runs on Python’s standard library.
 
@@ -121,7 +108,7 @@ The recovered HackDays archive includes the 282 starter sketches, de-identified 
 intermediate adapters, rendered paintings and judge records. Six sketches exceeded the token limit, leaving
 276 for training. One person supplied the human round. They preferred its model on 9 of 14 blind dev choices
 with one skip. Across 16 held-out flowers, the archived comparison favored the preceding model on nine and the updated model on five, with two ties.
-[Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
+[Compare the paintings blind on all 16 prompts](https://antony-x.github.io/unroll/flowers.html) · [Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
 
 A separate benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
 and audience selection affect preference estimates. Pilot operators can run the cohort report to measure vote arrival, participation
