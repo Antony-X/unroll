@@ -105,11 +105,13 @@ Run the client’s end-to-end tests with `python -m unittest tests.test_client_e
 
 ## Research evidence
 
+The team’s November 29, 2026 dashboard screenshot reports **25,000 completed human votes across all projects**. The underlying vote export hasn’t been verified. [Dashboard screenshot](research/team-dashboard-2026-11-29.jpg)
+
 The recovered HackDays archive includes the 282 starter sketches, de-identified training and blind votes,
 intermediate adapters, rendered paintings and judge records. Six sketches exceeded the token limit, leaving
-276 for training. One person supplied the human round. They preferred its model on 9 of 14 blind dev choices
+276 for training. One voter supplied the flower model’s final human-feedback round and preferred the updated model on 9 of 14 blind dev choices
 with one skip. Across 16 held-out flowers, the archived comparison favored the preceding model on nine and the updated model on five, with two ties.
-[Compare the paintings blind on all 16 prompts](https://antony-x.github.io/unroll/flowers.html) · [Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
+[Flower training log](run/REPORT_numbers.md#5-peoples-round) · [Compare the paintings blind on all 16 prompts](https://antony-x.github.io/unroll/flowers.html) · [Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
 
 A separate benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
 and audience selection affect preference estimates. Pilot operators can run the cohort report to measure vote arrival, participation
