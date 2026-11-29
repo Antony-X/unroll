@@ -4,8 +4,8 @@
 
 **Human taste isn't an API. We're making it one.**
 
-Live human feedback for reinforcement learning. People pick the better of two AI outputs,<br>
-and their votes reach the model while it trains.
+People open a link, compare two AI outputs, and tap the one they prefer.<br>
+Your training code receives each vote as it arrives.
 
 [**Website**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
 [**Pitch deck**](https://brief.unroll-pitch.workers.dev) &nbsp;·&nbsp;
@@ -24,7 +24,7 @@ and their votes reach the model while it trains.
 
 ## How it works
 
-A unit test can tell an AI agent whether its code works. People can tell it which web design or image edit they prefer. A fresh batch of human feedback can take days or weeks. Unroll collects those choices during training.
+A unit test can tell an AI agent whether its code works. People can tell it which web design or image edit they prefer. A fresh batch of human feedback can take days or weeks. In the flower model's final training round, one voter compared paintings on the voting page. Their choices selected the 24 sketches used for that update. [Round records](run/rounds/people/summary.json)
 
 ![The model makes several attempts. Voters compare two at a time. The votes rank the attempts. The model trains on the preferred attempts, then a separate check keeps or rolls back the update before the next round.](docs/how-it-works.svg)
 
