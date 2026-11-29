@@ -79,7 +79,7 @@ Run the client’s end-to-end tests with `python -m unittest tests.test_client_e
 
 ## What's next
 
-Pilot short voting prompts in rewarded ad slots in mobile games. Our goal is 25,000 votes from real players, with vote quality measured. We also plan to pilot the training integration with an AI lab.
+Pilot short voting prompts in rewarded ad slots in mobile games. We will measure vote quality from real players. We also plan to pilot the training integration with an AI lab.
 
 ## Team
 
