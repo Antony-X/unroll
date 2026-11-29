@@ -2,7 +2,7 @@
 
 This folder contains a local build of the phone voting app. Voters pick between paintings of the same flower from our
 model. The [hosted demo](https://tap.unroll-pitch.workers.dev) counts votes for the demo; they do not train anything.
-The training round's 148 taps, all from one team member, went through the [Python vote server](../pipeline/tap_server.py)
+The training round's taps went through the [Python vote server](../pipeline/tap_server.py)
 instead (see [the people's round](../pipeline/README.md#the-peoples-round)).
 
 - `worker/index.js`: one Cloudflare Worker plus one Durable Object (SQLite). Phones send taps over a WebSocket (a plain

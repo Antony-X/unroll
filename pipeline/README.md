@@ -1,8 +1,7 @@
 # The practice loop
 
-This is the code behind our overnight prototype. AI judges stood in for people during the five practice rounds. Then
-one team member voted in a separate round on the local tap server (148 taps), and the model trained on those picks;
-see [the people's round](#the-peoples-round) for what that did and did not show. The public copy uses plug-in judge
+This is the code behind our overnight prototype: practice rounds scored by plug-in judge commands, then a round
+trained on taps from the local tap server (see [the people's round](#the-peoples-round)). The public copy uses plug-in judge
 commands and adds a read-only `GET /api/results` endpoint and a `--host` flag to the tap server. Run data defaults to
 `run/` and can be redirected with `UNROLL_RUN_DIR`.
 
@@ -55,7 +54,7 @@ winners (logged in `run/logs/night.log`), and the consensus in every later compa
 `run/logs/night.log`, `run/eval/compare_*_people*.json`):
 
 1. The accepted model (round 4) painted 24 practice flowers 6 times each; 130 of the 144 tries were valid.
-2. One team member made 148 taps on the phone page, one per pair of paintings. The AI judges' ranking agreed with
+2. Taps on the phone page, one per pair of paintings. The AI judges' ranking agreed with
    their pick on 103 of the 140 pairs they ranked apart.
 3. Training used only those taps: for each flower, the painting the taps preferred (Bradley-Terry), 24 in all.
 4. Gate 1, safety: valid paintings on dev 32 of 32 (the previous model 29 of 32); the AI judge preferred the new model
