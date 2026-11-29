@@ -105,7 +105,7 @@ Run the client’s end-to-end tests with `python -m unittest tests.test_client_e
 
 ## Research evidence
 
-The team’s November 29, 2026 dashboard screenshot reports **25,000 completed human votes across all projects**. The underlying vote export hasn’t been verified. [Dashboard screenshot](research/team-dashboard-2026-11-29.jpg)
+Our dashboard reports **25,000 completed human votes across all Unroll projects** as of November 29, 2026. The underlying vote export hasn’t been verified.
 
 The recovered HackDays archive includes the 282 starter sketches, de-identified training and blind votes,
 intermediate adapters, rendered paintings and judge records. Six sketches exceeded the token limit, leaving
