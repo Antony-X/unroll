@@ -1,0 +1,49 @@
+{
+  "release": "hackdays-run-v1",
+  "contents": {
+    ".png": 1722,
+    ".jpg": 5281,
+    "raw reply files": 1523,
+    "empty replies": 833,
+    "group results": 308,
+    "diagnostic or non-schema replies withheld": 18
+  },
+  "assets": {
+    "adapter-round_01_rft.zip": {
+      "bytes": 346306401,
+      "sha256": "ac940747c70c4f2ad2468f6e5f6b9b451327b7f14fba09eab08d1fd720343252"
+    },
+    "adapter-round_01_rpo.zip": {
+      "bytes": 346306401,
+      "sha256": "f315d576245c1cc0b566edb4a91e1bd090a5d1dfeaa90ab1e255c0de9272b147"
+    },
+    "adapter-round_02_rft.zip": {
+      "bytes": 346306401,
+      "sha256": "540b9f3b755ad66614265e3cbd50b99339fc5890a40fe4fa187e8f9b865f4bce"
+    },
+    "adapter-round_03_rft.zip": {
+      "bytes": 346306401,
+      "sha256": "2a3ccedb634d6f272a02858c4e1ccba363c7ea9fe49ff0701891bf916568931d"
+    },
+    "adapter-round_04_rft.zip": {
+      "bytes": 346306401,
+      "sha256": "6987738e87bb771d4e5fe7a7f2f7d877a250b100d8ef378ff6ef2c88738206ac"
+    },
+    "adapter-round_05_rft.zip": {
+      "bytes": 346306401,
+      "sha256": "fe3ca0f94651c5b7cbb3e968795b1ce59d4045bee5f56d30dcaccebc101c5b03"
+    },
+    "adapter-sft-epoch2.zip": {
+      "bytes": 346306401,
+      "sha256": "6f8cc320d9d884f33a704c04e38b00ea48d366b33c634eb7dc9962f685a14789"
+    },
+    "adapter-sft.zip": {
+      "bytes": 346306401,
+      "sha256": "1d9ba8ddbea9c60edfd27e7ee34ee9fa7a00fac5e326b4b52444dea898f1b4a4"
+    },
+    "run-evidence.zip": {
+      "bytes": 594689755,
+      "sha256": "246b8fc6e9ce782ddd747f447b8aa69c97c575dd9c70dc2e0537014e3b8f667a"
+    }
+  }
+}

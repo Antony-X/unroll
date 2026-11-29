@@ -1,0 +1,38 @@
+{
+  "settings": {
+    "mode": "sft",
+    "init": null,
+    "model": "9b",
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "lr": 0.0001,
+    "epochs": 3,
+    "accum": 8,
+    "warmup": 0.1,
+    "clip": 1.0,
+    "max_len": 4608,
+    "beta": 0.1,
+    "rpo_alpha": 0.3,
+    "label_smoothing": 0.0,
+    "wd": 0.01,
+    "lr_floor": 0.1,
+    "save_epochs": [
+      2
+    ],
+    "seed": 0,
+    "log_every": 5,
+    "n_examples": 276,
+    "steps": 105,
+    "warmup_steps": 10,
+    "objective": "completion-only token-mean NLL"
+  },
+  "skipped_for_length": [
+    "a white gardenia",
+    "a purple thistle",
+    "a purple thistle",
+    "a red celosia",
+    "a white snowdrop",
+    "a white snowdrop"
+  ]
+}
