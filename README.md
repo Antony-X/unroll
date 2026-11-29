@@ -115,7 +115,7 @@ Run the client’s end-to-end tests with `python -m unittest tests.test_client_e
 The recovered HackDays archive includes the 282 starter sketches, de-identified training and blind votes,
 intermediate adapters, rendered paintings and judge records. Six sketches exceeded the token limit, leaving
 276 for training. One person supplied the human round. They preferred its model on 9 of 14 blind dev choices
-with one skip. On the held-out flowers, judge A preferred the preceding model 10 to 6.
+with one skip. Across 16 held-out flowers, the archived comparison favored the preceding model on nine and the updated model on five, with two ties.
 [Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
 
 A separate benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size

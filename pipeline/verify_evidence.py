@@ -70,13 +70,31 @@ def verify(assets=None):
             require({slot: [answered[slot], len(groups)] for slot in expected}, expected, stage)
         test_prompts = json.loads((RUN / "prompts/test.json").read_text())
         test_wins = 0
-        for item in test_prompts:
+        gallery_dir = RUN.parent / "docs/demo/flowers"
+        gallery = json.loads((gallery_dir / "study.json").read_text())
+        require([g["id"] for g in gallery], [p["id"] for p in test_prompts], "gallery prompt set")
+        archived_files = set(z.namelist())
+        for item, displayed in zip(test_prompts, gallery):
             pid = item["id"]
+            require(displayed["subject"], item["subject"], f"{pid} prompt")
+            expected_images = []
+            for stage in ("r4_rft", "people"):
+                archive_path = f"eval/{stage}/img/{pid}_s0.png"
+                if archive_path not in archived_files:
+                    expected_images.append(None)
+                    continue
+                digest = hashlib.sha256(z.read(archive_path)).hexdigest()
+                filename = digest[:16] + ".png"
+                require(hashlib.sha256((gallery_dir / filename).read_bytes()).hexdigest(), digest, filename)
+                expected_images.append(filename)
+            require(displayed["images"], expected_images, f"{pid} displayed pair")
             group = json.loads(z.read(f"eval/_judge/test_people_final/{pid}/result.json"))
             # The historical comparison placed invalid (unranked) renders after every valid render.
             ranks = {key: val["codex"] for key, val in group["cons"].items()}
             new = ranks.get(f"people|{pid}_s0", float("inf"))
             old = ranks.get(f"r4_rft|{pid}_s0", float("inf"))
+            verdict = "updated" if new < old else "previous" if new > old else "tie"
+            require(displayed["archived"], verdict, f"{pid} displayed verdict")
             test_wins += (new < old) + 0.5 * (new == old)
         require([test_wins, len(test_prompts)], summary["test_ai"]["people_over_r4_rft_counts"], "held-out comparison")
         require(len(z.read("taps/rft_people.jsonl").splitlines()), summary["trained_on"], "human training rows")
