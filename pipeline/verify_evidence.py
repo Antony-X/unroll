@@ -58,7 +58,31 @@ def verify(assets=None):
                 compared += 1
                 agree += (t["choice"] == "a") == (a < b)
         require({"agree": agree, "n": compared}, summary["person_ai_agreement"], "human vs judge")
+        coverage = json.loads((RUN / "eval/judge_answers.json").read_text())["files"]
+        slots = {"codex": "judge_a", "neon": "judge_b", "claude": "audit"}
+        for stage, expected in coverage.items():
+            prefix = "eval/_judge/" + stage.removeprefix("compare_") + "/"
+            groups = [n for n in z.namelist() if n.startswith(prefix) and n.endswith("/result.json")]
+            answered = Counter()
+            for name in groups:
+                raw = json.loads(z.read(name))["raw"]
+                answered.update({slots[slot] for slot, rank in zip(raw["judges"], raw["ranks"]) if rank})
+            require({slot: [answered[slot], len(groups)] for slot in expected}, expected, stage)
+        test_prompts = json.loads((RUN / "prompts/test.json").read_text())
+        test_wins = 0
+        for item in test_prompts:
+            pid = item["id"]
+            group = json.loads(z.read(f"eval/_judge/test_people_final/{pid}/result.json"))
+            # The historical comparison placed invalid (unranked) renders after every valid render.
+            ranks = {key: val["codex"] for key, val in group["cons"].items()}
+            new = ranks.get(f"people|{pid}_s0", float("inf"))
+            old = ranks.get(f"r4_rft|{pid}_s0", float("inf"))
+            test_wins += (new < old) + 0.5 * (new == old)
+        require([test_wins, len(test_prompts)], summary["test_ai"]["people_over_r4_rft_counts"], "held-out comparison")
+        require(len(z.read("taps/rft_people.jsonl").splitlines()), summary["trained_on"], "human training rows")
         print(f"{len(manifest['assets'])} assets match SHA-256. Human/judge agreement {agree}/{compared}.")
+        print(f"Judge coverage matches all {len(coverage)} evaluations. Held-out judge A score against the "
+              f"previous model: {test_wins:g}/{len(test_prompts)}.")
 
 
 if __name__ == "__main__":

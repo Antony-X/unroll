@@ -2,7 +2,7 @@
 
 The original starter input contains 282 sketches. The training log records six over the 4,608-token limit, leaving 276 for supervised training. The settings and skipped subjects are in `sft_training.json`. The two tap files preserve row order, displayed sides, choice and decision time. Browser identifiers were replaced with study-local labels and wall-clock timestamps removed. Both rounds involved one team member.
 
-Run `python pipeline/verify_evidence.py` from the repository root. To verify the release, download the nine ZIP files and run `python pipeline/verify_evidence.py --assets <download-directory>`. The script verifies every size and SHA-256, then recomputes the human–judge agreement from individual records.
+Run `python pipeline/verify_evidence.py` from the repository root. To verify the release, download the nine ZIP files and run `python pipeline/verify_evidence.py --assets <download-directory>`. The script verifies every size and SHA-256, then recomputes the humanâ€“judge agreement from individual records.
 
 [Download the research release](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
 
