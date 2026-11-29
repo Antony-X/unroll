@@ -1,0 +1,102 @@
+/* Tokens for the Unroll page, round 4 (refine of round 3; the system is round 2's "one print run, the ink rising").
+   Round 4: muted text darkened to 7.5:1 on paper; a halftone dot ramp joins paper to the deep ink at two seams.
+   One ink family and two papers, nothing else:
+   - paper  #F2F2EE  the brand's light colour; every section is printed on it until the close;
+   - blue   #3348FF  the brand blue: the printing ink of the engravings, and the mark of a person (a pick, a tap, an action);
+   - deep   #0B1879  the brand blue taken down to an ultramarine ink (oklch 29% 0.16 267): the plates and the footer;
+   - sheet  #F6EFE1  the model's own canvas colour (its p5 sketch sets background "#f6efe1"); only the proof sheet uses it,
+                     so the paintings never sit as cream squares on a different white.
+   No black grounds and no flat electric-blue bands: the blue appears as a field only where an engraving is printed on it. */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+
+  /* Roles, not sizes: a serif display that speaks, a grotesk that explains, a mono that is the machine. */
+  --text-2xs: 0.6875rem; --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display: clamp(2.75rem, 5.6vw + 0.75rem, 6.5rem);
+  --text-display-s: clamp(2.5rem, 4.4vw + 0.6rem, 5rem);
+  --text-section: clamp(2.25rem, 2.6vw + 1.05rem, 4rem);
+  --text-title: clamp(1.25rem, 0.8vw + 0.95rem, 1.625rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.98rem, 1.3125rem);
+  --text-figure: clamp(1.75rem, 1.6vw + 1.1rem, 2.5rem);
+  --text-label: 0.75rem;
+  --text-code: 0.8125rem;
+  --tracking-label: 0.08em;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  /* The frame: a capped column with a hairline rail down each side, the same in every section. */
+  --container: 1440px; --frame-gap: 32px; --gutter: 56px; --gap-columns: 32px;
+  --section-gap-s: 112px; --section-gap: 136px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* The fixed inks, by name (themes below re-map the roles, never these). */
+  --ink-paper: oklch(96.00% 0.0053 106.5);  /* #F2F2EE */
+  --ink-blue: oklch(52.36% 0.2653 268.7);   /* #3348FF */
+  --ink-blue-press: oklch(46.5% 0.245 268); /* hover and press */
+  --ink-deep: oklch(29% 0.16 267);          /* #0B1879 */
+  --ink-deep-2: oklch(33% 0.18 267);        /* #101F8F, raised surfaces on deep */
+  --ink-deep-3: oklch(39% 0.19 267);        /* rules and plate lines on deep */
+  --ink-night: oklch(20% 0.11 267);         /* the darkest line of a print laid on deep */
+  --ink-lilac: oklch(72% 0.15 274);         /* #8C99FF-ish, the brand's on-dark accent family */
+  --ink-mist: oklch(84% 0.07 272);          /* quiet text on deep */
+  --ink-sheet: #F6EFE1;                     /* the model's canvas */
+  --ink-lilac-hex: #8C99FF;                 /* lilac on deep: 5.7:1 on #0B1879 */
+  /* The halftone seam where paper meets the deep ink: navy dots growing row by row into solid ink (16 x 96 tile). */
+  --dot-ramp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='96' viewBox='0 0 16 96' fill='%230B1879'%3E%3Ccircle cx='0' cy='4.0' r='0.78'/%3E%3Ccircle cx='16' cy='4.0' r='0.78'/%3E%3Ccircle cx='8' cy='12.0' r='1.14'/%3E%3Ccircle cx='0' cy='20.0' r='1.57'/%3E%3Ccircle cx='16' cy='20.0' r='1.57'/%3E%3Ccircle cx='8' cy='28.0' r='2.06'/%3E%3Ccircle cx='0' cy='36.0' r='2.59'/%3E%3Ccircle cx='16' cy='36.0' r='2.59'/%3E%3Ccircle cx='8' cy='44.0' r='3.16'/%3E%3Ccircle cx='0' cy='52.0' r='3.76'/%3E%3Ccircle cx='16' cy='52.0' r='3.76'/%3E%3Ccircle cx='8' cy='60.0' r='4.4'/%3E%3Ccircle cx='0' cy='68.0' r='5.06'/%3E%3Ccircle cx='16' cy='68.0' r='5.06'/%3E%3Ccircle cx='8' cy='76.0' r='5.75'/%3E%3Ccircle cx='0' cy='84.0' r='6.46'/%3E%3Ccircle cx='16' cy='84.0' r='6.46'/%3E%3Ccircle cx='8' cy='92.0' r='7.2'/%3E%3Crect y='93' width='16' height='3'/%3E%3C/svg%3E");
+
+  /* Paper roles. */
+  --color-paper: var(--ink-paper); --color-paper-2: oklch(93.24% 0.0080 106.6); --color-paper-3: oklch(89.84% 0.0108 106.6);
+  /* Ink: the brand's #111111, tinted a hair toward the blue. */
+  --color-ink: oklch(18.5% 0.010 268); --color-ink-2: oklch(33% 0.012 268); --color-muted: oklch(42% 0.014 268); /* 7.5:1 on paper */
+  --color-rule: oklch(85% 0.012 268); --color-rule-strong: oklch(70% 0.02 268);
+  --color-accent: var(--ink-blue); --color-accent-ink: var(--ink-paper); --color-accent-deep: var(--ink-blue-press);
+  --color-accent-wash: oklch(93% 0.035 270);
+  --color-focus: oklch(50% 0.22 268.7);
+  --color-card: oklch(98.8% 0.0030 106.5);
+  --color-warn: oklch(55% 0.17 35);
+  /* The wordmark keeps the brand's own colours exactly (#111111 and #3348FF; on dark #F2F2EE and #7C8BFF). */
+  --brand-ink: #111111; --brand-accent: #3348FF;
+
+  /* Final pass: the deck's type, so deck and site are one brand (Gloock display, Instrument Sans text, Fragment Mono). */
+  --font-display: "Gloock", ui-serif, Georgia, serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Fragment Mono", ui-monospace, monospace;
+  /* 29 Nov: square corners, like the prints. Cards, controls and tags have none; a "pill" is at most 2 px. Round is kept
+     only where roundness is the thing (dots, the logo's ring, the phone's outline). Cards sit flat on a hairline of ink,
+     like a slip laid on the print, instead of floating on a soft shadow. */
+  --radius-card: 0; --radius-control: 0; --radius-sheet: 0; --radius-pill: 2px; --rule-hair: 1px;
+  --shadow-card: none;
+  --shadow-float: 0 0 0 1px oklch(18.5% 0.010 268);
+  --shadow-float-deep: 0 0 0 1px oklch(18.5% 0.010 268);
+  --tracking-display: -0.022em;
+
+  /* The isometric diagram, on paper. */
+  --iso-top: var(--color-card); --iso-left: var(--color-paper-2); --iso-right: var(--color-paper-3); --iso-line: var(--color-ink);
+}
+
+/* Deep: the brand blue taken down to an ultramarine ink, for the plates and the footer. Paper text is 12.9:1 on it. */
+[data-theme="deep"] {
+  --color-paper: var(--ink-deep); --color-paper-2: var(--ink-deep-2); --color-paper-3: oklch(36% 0.185 267);
+  --color-ink: var(--ink-paper); --color-ink-2: oklch(91% 0.03 270); --color-muted: var(--ink-mist);
+  --color-rule: oklch(40% 0.17 267); --color-rule-strong: oklch(55% 0.15 270);
+  --color-accent: oklch(76% 0.13 274); --color-accent-ink: var(--ink-deep); --color-accent-deep: oklch(84% 0.09 274);
+  --color-accent-wash: var(--ink-deep-2);
+  --color-focus: oklch(86% 0.08 274);
+  --color-card: var(--ink-deep-2);
+  --brand-ink: #F2F2EE; --brand-accent: #7C8BFF;
+  --iso-top: oklch(36% 0.185 267); --iso-left: oklch(31% 0.17 267); --iso-right: oklch(25% 0.14 267); --iso-line: oklch(90% 0.04 272);
+}
+
+/* Paper again, for product cards that float on a deep or blue plate. */
+[data-theme="paper"] {
+  --color-paper: var(--ink-paper); --color-paper-2: oklch(93.24% 0.0080 106.6); --color-paper-3: oklch(89.84% 0.0108 106.6);
+  --color-ink: oklch(18.5% 0.010 268); --color-ink-2: oklch(33% 0.012 268); --color-muted: oklch(42% 0.014 268);
+  --color-rule: oklch(87% 0.012 268); --color-rule-strong: oklch(70% 0.02 268);
+  --color-accent: var(--ink-blue); --color-accent-ink: var(--ink-paper); --color-accent-deep: var(--ink-blue-press);
+  --color-accent-wash: oklch(93% 0.035 270);
+  --color-focus: oklch(50% 0.22 268.7);
+  --color-card: oklch(98.8% 0.0030 106.5);
+  --brand-ink: #111111; --brand-accent: #3348FF;
+  --iso-top: var(--color-card); --iso-left: var(--color-paper-2); --iso-right: var(--color-paper-3); --iso-line: var(--color-ink);
+}
