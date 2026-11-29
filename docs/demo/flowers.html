@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unroll · Compare the flower models</title>
+<style>
+:root{color-scheme:light;font:100%/1.55 Inter,system-ui,sans-serif;color:#232126;background:#faf9f6}
+*{box-sizing:border-box}body{margin:0}main,header{max-width:960px;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8d5d1}
+a{color:#532db3}header b{font-size:1.25rem}h1{font-family:Georgia,serif;font-weight:500;line-height:1.08;font-size:clamp(2.1rem,5vw,3.6rem);margin:1rem 0 .5rem}
+p{max-width:70ch}button,select{font:inherit;color:inherit}button{cursor:pointer}
+#nav{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:1rem 0}select{padding:.45rem;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.5rem,3vw,1.4rem)}
+figure{margin:0}.image{background:#f0ede6;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:.5rem;color:#56504c}
+img{height:100%;width:100%;object-fit:contain;display:block}figcaption{margin:.4rem 0;color:#514b53}
+#reveal,.next{background:#452499;color:white;border:0;padding:.7rem 1.1rem;border-radius:.45rem;font-weight:650}
+.next{background:white;color:#452499;border:1px solid #a99cc3}#actions{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
+#outcome{border-left:3px solid #532db3;padding-left:1rem}details{margin:2rem 0;color:#514b53}summary{cursor:pointer}
+:focus-visible{outline:3px solid #673fc6;outline-offset:3px}
+</style>
+</head>
+<body><header><b>Unroll</b><a href="./">Train a reply model</a></header>
+<main>
+<h1>Compare the flower models</h1>
+<p>You’re looking at the first painting each 9B checkpoint attempted for the same held-out prompt. Decide which you prefer, then reveal which model painted each one. The sides are shuffled.</p>
+<div id="nav"><label for="prompt">Flower</label><select id="prompt" disabled></select><span id="position"></span></div>
+<div class="grid" id="paintings"></div>
+<div id="actions"><button id="reveal" disabled>Reveal the models</button><button class="next" id="next" disabled>Next flower</button></div>
+<p id="outcome" role="status" aria-live="polite">Loading the archived paintings…</p>
+<details><summary>How the comparison was made</summary><p>The earlier checkpoint had completed the AI-judged practice rounds. One team member supplied the 148 preferences used to select sketches for the final update. Both checkpoints then attempted the same 16 test flowers. The archived AI judge favored the updated model on 6 of 16, counting a tied rank as half. An invalid render ranked below a valid one. This gallery includes every test prompt, including the failed render.</p><a href="https://github.com/Antony-X/unroll/tree/main/run/data">Study records and downloadable images</a></details>
+</main>
+<script type="module">
+const get = id => document.getElementById(id);
+const picker = get("prompt");
+let examples = [], swaps = [];
+const revealed = new Set();
+const modelNames = ["Previous checkpoint", "After the human-feedback update"];
+
+function render() {
+  const i = picker.selectedIndex, row = examples[i];
+  const order = swaps[i] ? [1, 0] : [0, 1];
+  const open = revealed.has(i);
+  get("paintings").replaceChildren();
+  for (const [side, model] of order.entries()) {
+    const figure = document.createElement("figure");
+    const frame = document.createElement("div");
+    frame.className = "image";
+    if (row.images[model]) {
+      const img = document.createElement("img");
+      img.alt = (side === 0 ? "Left" : "Right") + " model attempt at " + row.subject;
+      img.src = "flowers/" + row.images[model];
+      frame.append(img);
+    } else {
+      frame.textContent = "No painting. The sketch failed to compile.";
+    }
+    const label = document.createElement("figcaption");
+    label.textContent = (side === 0 ? "Left" : "Right") + (open ? " · " + modelNames[model] : "");
+    figure.append(frame, label);
+    get("paintings").append(figure);
+  }
+  get("position").textContent = (i + 1) + " of " + examples.length;
+  get("reveal").disabled = open;
+  get("next").disabled = i === examples.length - 1;
+  const verdict = {previous:"favored the previous checkpoint", updated:"favored the updated checkpoint", tie:"gave the checkpoints equal rank"};
+  get("outcome").textContent = open ? "The archived evaluation " + verdict[row.archived] + " on this prompt." : "";
+}
+try {
+  const res = await fetch("flowers/study.json");
+  if (!res.ok) throw Error("Study unavailable");
+  examples = await res.json();
+  swaps = examples.map(() => Math.random() < .5);
+  for (const row of examples) picker.add(new Option(row.subject, row.id));
+  picker.disabled = false;
+  picker.addEventListener("change", render);
+  get("reveal").onclick = () => { revealed.add(picker.selectedIndex); render(); };
+  get("next").onclick = () => { picker.selectedIndex += 1; render(); };
+  render();
+} catch {
+  get("outcome").textContent = "The study could not load. Refresh this page or open the linked study records.";
+}
+</script></body></html>

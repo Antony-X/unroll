@@ -50,4 +50,6 @@ For an image-editing lab, agree on one decision up front, such as which candidat
 | Does this improve training? | Compare models trained with and without pilot feedback on fresh prompts. Blind the target-user panel to model identity and report wins, ties and skips. |
 | Would the transaction work? | Divide publisher payouts, rewards paid separately, review labor and variable infrastructure costs by accepted votes. Compare that amount with collected lab revenue per accepted vote. If no votes qualify, report the spend and zero accepted votes. |
 
+After exporting the two jobs, run the [panel comparison tool](../research/pilot_compare.md) to calculate observed audience differences, quota coverage and, when supplied, unit costs from an actual ledger.
+
 These are proposed pilot measurements. The public flower run supplies engineering evidence. Commercial validation would come from a paying lab, a participating publisher, and observed delivery and payout records.

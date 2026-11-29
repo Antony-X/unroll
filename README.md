@@ -9,14 +9,15 @@ Your training code receives each vote as it arrives.
 
 [**Website**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
 [**Pitch deck**](https://brief.unroll-pitch.workers.dev) &nbsp;·&nbsp;
-[**Try the app**](https://tap.unroll-pitch.workers.dev) &nbsp;·&nbsp;
+[**Train a model with one vote**](https://antony-x.github.io/unroll/) &nbsp;·&nbsp;
+[**Vote on paintings**](https://tap.unroll-pitch.workers.dev) &nbsp;·&nbsp;
 [**Model on Hugging Face**](https://huggingface.co/Antony-X/unroll-flower-painter)
 
 <br>
 
 <a href="https://tap.unroll-pitch.workers.dev"><img src="docs/tap-demo.png" width="300" alt="The Unroll voting app on a phone: two watercolour sunflowers painted by our model under the question Which is better?"></a>
 
-<sub>The voting app: two paintings by our model, one tap. Open it on a phone or a laptop.</sub>
+<sub>The flower gallery collects demo votes. To see a vote change a model immediately, <a href="https://antony-x.github.io/unroll/">try the reply model</a>.</sub>
 
 </div>
 
@@ -40,7 +41,9 @@ The flower demo checks vote quality separately from taste. Occasionally it pairs
 
 ## Try one vote end to end
 
-Open the [flower demo](https://tap.unroll-pitch.workers.dev) to try the voter experience. To see your own vote change a model, open a terminal at the repository root and start `python -m unroll serve --host 127.0.0.1`. In a second terminal run the example.
+Choose between two support replies in the [browser training demo](https://antony-x.github.io/unroll/). Your choice updates a 27-reply policy in your tab and shows how the probabilities of both replies changed. Draw another pair to sample the updated policy. The flower model has a separate [blind comparison of all 16 held-out prompts](https://antony-x.github.io/unroll/flowers.html) with the original paintings and archived verdicts.
+
+To try the same training rule through the SDK and HTTP API, open a terminal at the repository root and start `python -m unroll serve --host 127.0.0.1`. In a second terminal run the example.
 
 ```bash
 python examples/live_training_loop.py --url http://127.0.0.1:8800 --rounds 2 --pairs 1 --votes 1
@@ -121,7 +124,7 @@ and completion. [Benchmark and results](research/) · [Pilot protocol](docs/PILO
 
 ## What's next
 
-The proposed buyer is an AI lab choosing which image edits to ship. A game publisher would earn a payout for opt-in feedback. Our first mobile-game pilot aims to collect **25,000 preference votes from real players** through rewarded ad slots. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. The lab would evaluate the resulting model on fresh outputs with independently recruited target users. [Pilot comparison and unit economics](docs/PILOTS.md#evaluating-a-paid-pilot)
+The proposed buyer is an AI lab choosing which image edits to ship. A game publisher would earn a payout for opt-in feedback. Our first mobile-game pilot aims to collect **25,000 preference votes from real players** through rewarded ad slots. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. The lab would evaluate the resulting model on fresh outputs with independently recruited target users. [Pilot protocol](docs/PILOTS.md#evaluating-a-paid-pilot) · [Compare two panels and calculate observed cost per accepted vote](research/pilot_compare.md)
 
 ## Team
 
