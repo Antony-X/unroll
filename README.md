@@ -24,7 +24,11 @@ Your training code receives each vote as it arrives.
 
 ## How it works
 
-A unit test can tell an AI agent whether its code works. People can tell it which web design or image edit they prefer. A fresh batch of human feedback can take days or weeks. In the flower model's final training round, one voter compared paintings on the voting page. Their choices selected the 24 sketches used for that update. [Round records](run/rounds/people/summary.json)
+A lab comparing two image edits can invite its intended users to a private panel and stream their choices back through the SDK. It can give a second panel the same pairs and compare where the two audiences agree. [Private panels and cohort reports](docs/PILOTS.md)
+
+The flower demo checks vote quality separately from taste. Occasionally it pairs a painting with a broken render. If a browser fails a check, the demo excludes its votes from the session scores. It also keeps a record of distinct checks across sessions. A preference for an unusual painting carries no penalty. [Voting and calibration code](tap_app/worker/)
+
+**Taste fingerprints** are the next research step. The idea is to use a volunteer's choices on a few reference pairs to help a lab find people with similar preferences. Today labs choose whom to invite. Whether a fingerprint predicts preferences on fresh model outputs is an open research question.
 
 ![The model makes several attempts. Voters compare two at a time. The votes rank the attempts. The model trains on the preferred attempts, then a separate check keeps or rolls back the update before the next round.](docs/how-it-works.svg)
 
