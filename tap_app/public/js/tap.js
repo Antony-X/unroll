@@ -16,7 +16,7 @@
 
   if (U.config.env !== "prod") { $("testTag").hidden = false; $("testTag").textContent = String(U.config.env || "test").toUpperCase(); }
 
-  // ---- who you are on the big screen (the server picks the name)
+  // ---- your gallery name (the server picks the name)
   function paintMe() {
     if (!U.me.name) return;
     $("whoDot").style.background = U.hueColor(U.me.hue, false);
@@ -111,16 +111,28 @@
     }, NEXT_MS);
   }
 
+  async function showGalleryTotal(element) {
+    element.textContent = "Loading the gallery session total…";
+    try {
+      const snapshot = await U.api("/api/state");
+      if (!Number.isSafeInteger(snapshot.total) || snapshot.total < 0) throw new Error("Missing total");
+      element.textContent = "Gallery session total: " + snapshot.total.toLocaleString() +
+        (snapshot.total === 1 ? " tap." : " taps.");
+    } catch {
+      element.textContent = "The gallery session total is temporarily unavailable.";
+    }
+  }
+
   function roundDone(p) {
     cancelAnimationFrame(raf);
     $("sumSec").textContent = U.fmtSec(sitMs);
-    $("sumLine").textContent = `${spell(sitN)} ${sitN === 1 ? "painting" : "paintings"} judged, ${U.fmtSec(sitMs / Math.max(1, sitN))} s each`;
+    $("sumLine").textContent = `${spell(sitN)} ${sitN === 1 ? "pair" : "pairs"} judged, ${U.fmtSec(sitMs / Math.max(1, sitN))} s each`;
     $("sumYou").textContent = `you, ${U.fmtSec(sitMs)} s`;
     $("sumBar").style.width = "0%";
     const left = p.all ? 0 : p.size - p.done;
     $("again").hidden = p.all;
     $("again").textContent = left === 10 ? "Ten more" : `${spell(left).replace(/^./, (c) => c.toUpperCase())} more`;
-    $("lookup").textContent = p.all ? "That was all of them. Look up: your taps are on the big screen." : "Look up. Your taps are on the big screen.";
+    showGalleryTotal($("lookup"));
     screen("run");            // restart the ring's drawing each time
     void app.offsetWidth;
     screen("done");
@@ -128,7 +140,8 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { $("sumBar").style.width = Math.max(2, Math.min(100, (sitMs / 30000) * 100)) + "%"; }));
   }
   function allDone() {
-    note("You judged them all", "Thank you. Look up: your taps are on the big screen.", false);
+    note("You judged them all", "", false);
+    showGalleryTotal($("noteText"));
   }
 
   opts.forEach((btn) => {
@@ -147,7 +160,7 @@
   U.on("closed", (why) => {   // only a phone the server does not know gets this; one that is in keeps going
     shut = true;
     $("who").classList.remove("is-on");
-    note(why === "full" ? "The room is full" : "This round is closed", "Watch the big screen.", false);
+    note(why === "full" ? "The room is full" : "This round is closed", "Check back when the next session opens.", false);
   });
 
   if (U.store.get("unroll.tap.hint", 0)) $("hint").classList.add("is-gone");

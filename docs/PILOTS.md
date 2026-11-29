@@ -38,3 +38,16 @@ python examples/pilot_report.py target=j_TARGET players=j_PLAYERS
 The report includes per-pair counts, participation, time from job creation to first choice and time until all pair targets were first met. A missing time means the milestone had not been reached. Use a fixed pair set per pilot. These times include recruitment delays and any delay between job creation and invitation. Compare panels on matched pairs. Keep the variation between people and prompts when estimating uncertainty. [Report code](../examples/pilot_report.py) · [Independent public-data benchmark](../research/)
 
 To compare against an established provider, run the same brief, panel criteria, start time and quality review with each provider. Record eligible responses, completed jobs, turnaround, publisher payouts, review costs and lab invoices. Report unfilled jobs alongside completed jobs. Customer demand, publisher supply, comparative service performance and unit economics need observed pilot transactions.
+
+## Evaluating a paid pilot
+
+For an image-editing lab, agree on one decision up front, such as which candidate editor its customers prefer. Have an independently recruited sample of the lab's target users judge a held-out set. Give the same blinded pairs to an invited panel and to the proposed player panel. Specify the vote quota, delivery deadline and quality exclusions before opening either job.
+
+| Question | Measurement |
+| --- | --- |
+| Does the audience fit? | For each matched pair, compare each panel's preference share with the target users' share. Report the average absolute error across pairs and the number of target users and prompts. |
+| Can the service deliver on time? | Count all pairs due, how many reached the vote quota by the deadline, and how many remained unfilled. |
+| Does this improve training? | Compare models trained with and without pilot feedback on fresh prompts. Blind the target-user panel to model identity and report wins, ties and skips. |
+| Would the transaction work? | Divide publisher payouts, rewards paid separately, review labor and variable infrastructure costs by accepted votes. Compare that amount with collected lab revenue per accepted vote. If no votes qualify, report the spend and zero accepted votes. |
+
+These are proposed pilot measurements. The public flower run supplies engineering evidence. Commercial validation would come from a paying lab, a participating publisher, and observed delivery and payout records.

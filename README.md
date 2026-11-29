@@ -28,7 +28,7 @@ A lab comparing two image edits can invite its intended users to a private panel
 
 The flower demo checks vote quality separately from taste. Occasionally it pairs a painting with a broken render. If a browser fails a check, the demo excludes its votes from the session scores. It also keeps a record of distinct checks across sessions. A preference for an unusual painting carries no penalty. [Voting and calibration code](tap_app/worker/)
 
-**Taste fingerprints** are the next research step. The idea is to use a volunteer's choices on a few reference pairs to help a lab find people with similar preferences. Today labs choose whom to invite. Whether a fingerprint predicts preferences on fresh model outputs is an open research question.
+**Taste fingerprints.** Can ten choices help predict a person's eleventh? In the SUSHI food-preference survey, a model that learned a short profile for each respondent predicted 72.9% of held-out choices when the items could recur, versus 66.5% for one population ranking. A simpler per-item model reached 78.3%. On items absent from that person's ten choices, the fingerprint reached 66.9% versus 66.3%. Labs can invite a panel today. Using taste profiles to recruit a panel for new AI outputs is a research goal. [Experiment, baselines and all three splits](research/fingerprint/)
 
 ![The model makes several attempts. Voters compare two at a time. The votes rank the attempts. The model trains on the preferred attempts, then a separate check keeps or rolls back the update before the next round.](docs/how-it-works.svg)
 
@@ -37,6 +37,16 @@ The flower demo checks vote quality separately from taste. Occasionally it pairs
 - **Voting app.** Pick between two AI outputs and see your vote count. Hidden check pairs help flag careless taps. The hosted app counts demo votes. [App code](tap_app/)
 - **Training prototype.** Our four-person HackDays team built a training loop for a 9B model that paints watercolour flowers by writing code. Across the full run, first-try valid renders went from **0 of 16** held-out flowers for the base model to **16 of 16** for the published adapter. AI judges ranked the practice rounds. Live human choices supplied the final update. [Training code](pipeline/) · [Run report](run/REPORT_numbers.md) · [Published model adapter](https://huggingface.co/Antony-X/unroll-flower-painter)
 - **SDK and API.** `unroll.judge(pairs, ask=...)` sends pairs of your model's tries to people and streams their votes back while your code runs, through a local server or the hosted API. [SDK](docs/SDK.md) · [HTTP API](docs/API.md)
+
+## Try one vote end to end
+
+Open the [flower demo](https://tap.unroll-pitch.workers.dev) to try the voter experience. To see your own vote change a model, open a terminal at the repository root and start `python -m unroll serve --host 127.0.0.1`. In a second terminal run the example.
+
+```bash
+python examples/live_training_loop.py --url http://127.0.0.1:8800 --rounds 2 --pairs 1 --votes 1
+```
+
+Open the link printed for each round and choose a support reply. The terminal shows the incoming vote, the updated probabilities and the most likely reply. This small policy runs on a laptop with Python alone. The 9B flower experiment has its own [training records](run/data/).
 
 ## Python SDK and HTTP API
 
@@ -106,12 +116,12 @@ with one skip. On the held-out flowers, judge A preferred the preceding model 10
 [Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
 
 A separate benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
-and audience selection affect preference estimates. A pilot report measures actual vote arrival, participation
-and completion by recruited cohort. [Benchmark and results](research/) · [Pilot protocol](docs/PILOTS.md)
+and audience selection affect preference estimates. Pilot operators can run the cohort report to measure vote arrival, participation
+and completion. [Benchmark and results](research/) · [Pilot protocol](docs/PILOTS.md)
 
 ## What's next
 
-Our first mobile-game pilot aims to collect **25,000 preference votes from real players** through rewarded ad slots. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. A separate lab pilot will test whether those preferences improve a model on the lab's own evaluation.
+The proposed buyer is an AI lab choosing which image edits to ship. A game publisher would earn a payout for opt-in feedback. Our first mobile-game pilot aims to collect **25,000 preference votes from real players** through rewarded ad slots. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. The lab would evaluate the resulting model on fresh outputs with independently recruited target users. [Pilot comparison and unit economics](docs/PILOTS.md#evaluating-a-paid-pilot)
 
 ## Team
 

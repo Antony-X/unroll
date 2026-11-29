@@ -16,3 +16,5 @@ For each of the 45 pairs we compared the panel's preference share with the fract
 For these items, increasing the panel from one to 25 people reduced the error substantially. At 100 people, matching the Eastern reference region reduced error by 1.11 percentage points. The corresponding reduction for the Western reference was 0.99 points. How well game players match a particular lab's audience requires a separate comparison on that lab's outputs.
 
 Download and extract `sushi3-2016.zip` from the author's site. Install NumPy and run `python research/panel_sampling.py <sushi3-2016-folder>` from the repository root. Only aggregate results are included here. [Benchmark code](panel_sampling.py) · [Full results](panel_sampling_results.json)
+
+For individual taste profiles, see the [held-out respondent benchmark](fingerprint/).
