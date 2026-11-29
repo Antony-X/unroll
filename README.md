@@ -119,7 +119,7 @@ and completion. [Benchmark and results](research/) · [Pilot protocol](docs/PILO
 
 ## What's next
 
-The proposed buyer is an AI lab choosing which image edits to ship. A game publisher would earn a payout for opt-in feedback. Our first mobile-game pilot aims to collect **25,000 preference votes from real players** through rewarded ad slots. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. The lab would evaluate the resulting model on fresh outputs with independently recruited target users. [Pilot protocol](docs/PILOTS.md#evaluating-a-paid-pilot) · [Compare two panels and calculate observed cost per accepted vote](research/pilot_compare.md)
+In the planned mobile-game pilot, players would compare image edits in a rewarded ad slot, and the publisher would earn a payout for opt-in feedback. We plan to measure how many votes pass quality checks, how quickly each request fills, and what each usable vote costs. The lab would then test the resulting model on fresh outputs with independently recruited target users. [Pilot protocol](docs/PILOTS.md#evaluating-a-paid-pilot) · [Compare two panels and calculate observed cost per accepted vote](research/pilot_compare.md)
 
 ## Team
 
