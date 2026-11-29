@@ -63,20 +63,29 @@
   <section id="how" class="process shell" aria-labelledby="how-title">
     <div class="process-intro">
       <h2 id="how-title">How a vote reaches the model</h2>
-      <p>Labs often collect preferences in advance and train an AI judge to predict them. A model can get better at pleasing that judge even when people like its work less. Unroll lets the lab ask people about the outputs the model is making now.</p>
+      <p>A lab could train an AI judge on yesterday’s preferences. With Unroll, it can ask people about the designs its model just made.</p>
     </div>
-    <ol class="steps">
-      <li><h3>The lab asks</h3><p>Send two outputs and the question that matters. For a website, you might ask which layout makes the checkout easier to find.</p></li>
-      <li id="publishers"><h3>A person chooses</h3><p>Today, voters open a link and tap their pick. In a mobile game, we plan to offer that same choice in a rewarded ad slot so a player can earn an extra life.</p></li>
-      <li id="live"><h3>The vote arrives</h3><p>The SDK streams each choice back as it comes in. The lab can use those preferences to update the model and test its next attempts.</p></li>
-    </ol>
+    <div class="walkthrough">
+      <figure class="layout-proof">
+        <figcaption>Which page is easier to scan?</figcaption>
+        <div class="layout-options">
+          <figure><img src="assets/layout-cluttered.svg" alt="A page with several competing buttons and a popup" loading="lazy"><figcaption>Design A</figcaption></figure>
+          <figure><img src="assets/layout-tidy.svg" alt="A page with a single headline and clear reading order" loading="lazy"><figcaption>Design B</figcaption></figure>
+        </div>
+      </figure>
+      <ol class="steps">
+        <li><h3>Send a pair</h3><p>The lab sends both versions of a page and one question through the SDK.</p></li>
+        <li id="publishers"><h3>Let a person choose</h3><p>Today, voters tap their pick through a link. In games, we plan to offer the same choice in a rewarded ad slot.</p></li>
+        <li id="live"><h3>Use the preference</h3><p>The vote arrives with its pair ID. The lab can use that choice in the next update and test what the model makes.</p></li>
+      </ol>
+    </div>
     <details class="sdk-example">
       <summary>See the Python call</summary>
       <pre><code>from pathlib import Path
 import unroll
 
 pair = (Path("design-a.png"), Path("design-b.png"))
-job = unroll.judge([pair], ask="Which checkout is easier to find?")
+job = unroll.judge([pair], ask="Which page is easier to scan?")
 print(job.vote_url)
 for vote in job.stream(timeout=600):
     print(vote.pair_id, vote.choice)</code></pre>
@@ -86,26 +95,36 @@ for vote in job.stream(timeout=600):
 
   <section id="proof" class="research" aria-labelledby="proof-title">
     <div class="shell study">
+      <div class="study-head">
+        <h2 id="proof-title">We taught a model to paint.</h2>
+        <p>Our 9B model wrote code to paint watercolour flowers. AI judges scored its practice rounds. A human voter chose between sketches for the final update.</p>
+      </div>
       <figure class="specimen">
+        <figcaption>One prompt, two paintings <span>“A blue hydrangea”</span></figcaption>
         <div class="prints">
           <figure><img src="assets/test14-0.webp" alt="A blue hydrangea painted as a rounded cluster" loading="lazy"><figcaption>Earlier checkpoint</figcaption></figure>
           <figure><img src="assets/test14-1.webp" alt="A blue hydrangea painted with distinct petals" loading="lazy"><figcaption>After human feedback</figcaption></figure>
         </div>
-        <figcaption>Same prompt, two checkpoints <span>“A blue hydrangea”</span></figcaption>
       </figure>
       <div class="study-copy">
-        <h2 id="proof-title">We taught a model to paint.</h2>
-        <p>At HackDays, our 9B model wrote code to paint watercolour flowers. AI judges scored its practice rounds. A human voter chose between sketches for the final update.</p>
-        <p>Across the full run, first attempts that rendered successfully rose from 0 of 16 to 16 of 16 on held-out flowers. Taste was a harder test. The archived comparison favoured the earlier checkpoint on nine flowers and the updated one on five, with two ties.</p>
-        <a class="on-blue" href="https://antony-x.github.io/unroll/flowers.html">Compare all 16 pairs blind <span aria-hidden="true">↗</span></a>
+        <h3>Did the code produce a painting?</h3>
+        <p class="result">0 of 16 <span aria-label="improved to">→</span> 16 of 16</p>
+        <p>First attempts that rendered on the 16 held-out flowers, from the base model to the published adapter.</p>
+        <h3>Which paintings won?</h3>
+        <p>In the final comparison, the earlier checkpoint won on nine flowers, the human-updated one won on five, and two tied.</p>
+        <a class="plain" href="https://antony-x.github.io/unroll/flowers.html">Judge the 16 pairs yourself <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
   <section id="quality" class="audience shell" aria-labelledby="quality-title">
-    <h2 id="quality-title">Whose taste should a model learn?</h2>
-    <div>
-      <p>A lab can invite its target users to a private panel and compare their choices with another group’s. The voting demo uses broken renders as attention checks. A voter can pass those checks and still love a painting everyone else dislikes.</p>
-      <p>We’re studying whether a few choices reveal a “taste fingerprint” that could help labs find people with relevant preferences. Our first benchmark uses food rankings. The next test is whether matching works on new AI outputs.</p>
+    <figure class="audience-art">
+      <img src="assets/audience-1733.webp" alt="People in a theatre audience responding differently to the same performance" width="900" height="500" loading="lazy">
+      <figcaption>William Hogarth, <cite>The Laughing Audience</cite>, 1733</figcaption>
+    </figure>
+    <div class="audience-copy">
+      <h2 id="quality-title">Whose taste should a model learn?</h2>
+      <p>A lab can invite its target users to a private panel and compare their votes with another group’s. Broken renders help the demo catch careless taps. Preferring an unusual painting carries no penalty.</p>
+      <p>Could a few choices help a lab find the right audience? Our taste fingerprint study tested that idea on food rankings. Matching voters to new AI outputs is the next experiment.</p>
       <a class="plain" href="https://github.com/Antony-X/unroll/tree/main/research/fingerprint">Read the fingerprint study</a>
     </div>
   </section>

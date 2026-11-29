@@ -6,6 +6,6 @@ From this directory, run `python -m http.server 8000 --directory public` and ope
 
 ## Images and type
 
-The blue gallery backdrop is Unroll’s treatment of P. A. Martini’s public-domain engraving of the Paris Salon of 1787. The engraved eye examples use Wenceslaus Hollar’s public-domain work. The other illustrations come from the team’s original landing page.
+The blue gallery backdrop is Unroll’s treatment of P. A. Martini’s public-domain engraving of the Paris Salon of 1787. The audience detail comes from William Hogarth’s <i>The Laughing Audience</i> (1733). The engraved eye examples use Wenceslaus Hollar’s public-domain work. The other illustrations come from the team’s original landing page.
 
 The poppy and hydrangea pairs are lossless WebP copies of the archived renders for `test03` and `test14`. The [gallery manifest](../docs/demo/flowers/study.json) gives the original filenames in checkpoint order. Gloock and Geist are distributed under the SIL Open Font License. [Gloock license](public/assets/Gloock-OFL.txt) · [Geist license](public/assets/OFL.txt)

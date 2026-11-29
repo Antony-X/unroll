@@ -1,7 +1,7 @@
 # Tap app
 
 This folder contains a local build of the phone voting app. Voters pick between paintings of the same flower from our
-model. The [hosted demo](https://tap.unroll-pitch.workers.dev) counts votes for the demo; they do not train anything.
+model. The [hosted demo](https://tap.unroll-pitch.workers.dev) opens with three flower comparisons, followed by illustrations and rotating 3D objects. The result screen shows how long your round took. Votes there count toward the demo.
 The training round's taps went through the [Python vote server](../pipeline/tap_server.py)
 instead (see [the people's round](../pipeline/README.md#the-peoples-round)).
 
