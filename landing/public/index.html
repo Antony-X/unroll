@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8f8f4">
+  <title>Unroll — Live human feedback for AI training</title>
+  <meta name="description" content="Ask people which AI output they prefer and stream their choices back to your training run. Try the player demo and explore the flower-painting experiment.">
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="preload" as="font" href="assets/Gloock-latin.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="examples.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast shell">
+  <a class="brand" href="#top" aria-label="Unroll home">
+    <svg viewBox="-8.2 -35.2 234 83.5" aria-hidden="true"><path d="M0 0V25A15 15 0 0 0 30 25M30 0V40M53.5 40V0M53.5 15A15 15 0 0 1 83.5 15V40M107 0V40M107 13A13 13 0 0 1 124.5 .8M173.9 18.7A20 20 0 1 1 155.3 .1M195.5 -27V40M217.5 -27V40"/><circle cx="168.14" cy="5.86" r="6.04"/></svg>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="#how">How it works</a>
+    <a href="#proof">Research</a>
+    <a href="https://github.com/Antony-X/unroll">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero shell" aria-labelledby="hero-title">
+    <div class="intro">
+      <h1 id="hero-title">Human taste isn’t an API.<span>We’re making it one.</span></h1>
+      <p>When an AI designs two websites, who decides which looks better? With Unroll, people choose the output they prefer and their votes go straight back to the training run.</p>
+      <div class="actions">
+        <a class="button" href="https://tap.unroll-pitch.workers.dev/">See the demo <span aria-hidden="true">↗</span></a>
+        <a class="plain" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">Explore the SDK</a>
+      </div>
+    </div>
+    <div class="exhibit" id="uses">
+      <div class="print-wall">
+        <div class="ballot">
+          <div class="ballot-head">
+            <span>Try a comparison</span>
+            <label hidden id="example-picker">Example
+              <select id="example" aria-label="Choose an example">
+                <option value="paintings">Paintings</option><option value="layouts">Web layouts</option>
+                <option value="frames">Image edits</option><option value="levels">Game levels</option>
+                <option value="tone">Writing tone</option><option value="meshes">3D meshes</option>
+                <option value="agents">Agent traces</option><option value="voices">Waveforms</option>
+              </select>
+            </label>
+          </div>
+          <h2 id="question">Which poppy do you prefer?</h2>
+          <div class="choices" role="group" aria-labelledby="question">
+            <button type="button" data-choice="A" disabled><img src="assets/test03-0.webp" alt="A rounded scarlet bloom on a straight stem"><span>A</span></button>
+            <button type="button" data-choice="B" disabled><img src="assets/test03-1.webp" alt="A curved red poppy with loosely painted petals"><span>B</span></button>
+          </div>
+          <p id="feedback" role="status">A sample pair from the flower experiment.</p>
+        </div>
+      </div>
+      <p class="credit">The Paris Salon, 1787 <span>Engraving by P. A. Martini</span></p>
+    </div>
+  </section>
+
+  <section id="how" class="process shell" aria-labelledby="how-title">
+    <div class="process-intro">
+      <h2 id="how-title">How a vote reaches the model</h2>
+      <p>Labs often collect preferences in advance and train an AI judge to predict them. A model can get better at pleasing that judge even when people like its work less. Unroll lets the lab ask people about the outputs the model is making now.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>The lab asks</h3><p>Send two outputs and the question that matters. For a website, you might ask which layout makes the checkout easier to find.</p></li>
+      <li id="publishers"><h3>A person chooses</h3><p>Today, voters open a link and tap their pick. In a mobile game, we plan to offer that same choice in a rewarded ad slot so a player can earn an extra life.</p></li>
+      <li id="live"><h3>The vote arrives</h3><p>The SDK streams each choice back as it comes in. The lab can use those preferences to update the model and test its next attempts.</p></li>
+    </ol>
+    <details class="sdk-example">
+      <summary>See the Python call</summary>
+      <pre><code>from pathlib import Path
+import unroll
+
+pair = (Path("design-a.png"), Path("design-b.png"))
+job = unroll.judge([pair], ask="Which checkout is easier to find?")
+print(job.vote_url)
+for vote in job.stream(timeout=600):
+    print(vote.pair_id, vote.choice)</code></pre>
+      <a class="plain" href="https://github.com/Antony-X/unroll/blob/main/docs/SDK.md">Set up the SDK and run a voting job</a>
+    </details>
+  </section>
+
+  <section id="proof" class="research" aria-labelledby="proof-title">
+    <div class="shell study">
+      <figure class="specimen">
+        <div class="prints">
+          <figure><img src="assets/test14-0.webp" alt="A blue hydrangea painted as a rounded cluster" loading="lazy"><figcaption>Earlier checkpoint</figcaption></figure>
+          <figure><img src="assets/test14-1.webp" alt="A blue hydrangea painted with distinct petals" loading="lazy"><figcaption>After human feedback</figcaption></figure>
+        </div>
+        <figcaption>Same prompt, two checkpoints <span>“A blue hydrangea”</span></figcaption>
+      </figure>
+      <div class="study-copy">
+        <h2 id="proof-title">We taught a model to paint.</h2>
+        <p>At HackDays, our 9B model wrote code to paint watercolour flowers. AI judges scored its practice rounds. A human voter chose between sketches for the final update.</p>
+        <p>Across the full run, first attempts that rendered successfully rose from 0 of 16 to 16 of 16 on held-out flowers. Taste was a harder test. The archived comparison favoured the earlier checkpoint on nine flowers and the updated one on five, with two ties.</p>
+        <a class="on-blue" href="https://antony-x.github.io/unroll/flowers.html">Compare all 16 pairs blind <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+  <section id="quality" class="audience shell" aria-labelledby="quality-title">
+    <h2 id="quality-title">Whose taste should a model learn?</h2>
+    <div>
+      <p>A lab can invite its target users to a private panel and compare their choices with another group’s. The voting demo uses broken renders as attention checks. A voter can pass those checks and still love a painting everyone else dislikes.</p>
+      <p>We’re studying whether a few choices reveal a “taste fingerprint” that could help labs find people with relevant preferences. Our first benchmark uses food rankings. The next test is whether matching works on new AI outputs.</p>
+      <a class="plain" href="https://github.com/Antony-X/unroll/tree/main/research/fingerprint">Read the fingerprint study</a>
+    </div>
+  </section>
+</main>
+<footer class="shell">
+  <b>Unroll</b>
+  <nav aria-label="More about Unroll">
+    <a href="https://tap.unroll-pitch.workers.dev/">See the demo</a>
+    <a href="https://brief.unroll-pitch.workers.dev/">Pitch deck</a>
+    <a href="https://github.com/Antony-X/unroll">GitHub</a>
+  </nav>
+</footer>
+</body>
+</html>

@@ -40,6 +40,7 @@ The flower demo checks vote quality separately from taste. Occasionally it pairs
 ## Built at HackDays 2026
 
 - **Voting app.** Pick between two AI outputs and see your vote count. Hidden check pairs help flag careless taps. The hosted app counts demo votes. [App code](tap_app/)
+- **Landing page.** The public website has an interactive preview and original paintings from the training run. [Website source](landing/)
 - **Training prototype.** Our four-person HackDays team built a training loop for a 9B model that paints watercolour flowers by writing code. Across the full run, first-try valid renders went from **0 of 16** held-out flowers for the base model to **16 of 16** for the published adapter. AI judges ranked the practice rounds. Live human choices supplied the final update. [Training code](pipeline/) · [Run report](run/REPORT_numbers.md) · [Published model adapter](https://huggingface.co/Antony-X/unroll-flower-painter)
 - **SDK and API.** `unroll.judge(pairs, ask=...)` sends pairs of your model's tries to people and streams their votes back while your code runs, through a local server or the hosted API. [SDK](docs/SDK.md) · [HTTP API](docs/API.md)
 
