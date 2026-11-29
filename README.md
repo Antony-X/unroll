@@ -1,11 +1,16 @@
-<div align="center">
-
 # Unroll
 
-**Human taste isn't an API. We're making it one.**
+AI models can learn by attempting tasks, receiving scores, and improving based on those scores. For a math problem, it’s often easy to check whether an answer is correct. But if a model designs two versions of a website, how do you score which one looks better?
 
-People open a link, compare two AI outputs, and tap the one they prefer.<br>
-Your training code receives each vote as it arrives.
+One way AI labs handle this is to ask people which outputs they prefer, then train a separate AI to predict their choices. Collecting those examples takes time and money. And a model can learn to earn a higher score from the AI judge even when people like its work less.
+
+**Unroll lets people give feedback while a model is training.** A person opens a link, sees two outputs side by side, and taps the one they prefer. The training code receives that vote as soon as it arrives.
+
+We plan to reach players through mobile games. Picture a player earning an extra life by spending five seconds choosing between two designs instead of watching a 30-second ad. With around 3 billion mobile gamers worldwide, even a small share could give AI labs a new way to reach people while their models train. [Newzoo’s 2026 games market forecast](https://newzoo.com/articles/executive-summary-ggmr-2026-free-edition)
+
+**Human taste isn’t an API. We’re making it one.**
+
+<div align="center">
 
 [**Website**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
 [**Pitch deck**](https://brief.unroll-pitch.workers.dev) &nbsp;·&nbsp;
