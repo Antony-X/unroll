@@ -1,12 +1,26 @@
+<div align="center">
+
 # Unroll
 
-**Live human feedback for reinforcement learning.** Unroll asks people which of two AI outputs they prefer and feeds their votes into the model’s next training update.
+**Human taste isn't an API. We're making it one.**
 
-## [Try it →](https://tap.unroll-pitch.workers.dev)
+Live human feedback for reinforcement learning. People pick the better of two AI outputs,<br>
+and their votes reach the model while it trains.
 
-[![Two AI paintings side by side in the Unroll voting app, with the question “Which is prettier?”](docs/tap-demo.png)](https://tap.unroll-pitch.workers.dev)
+[**Website**](https://landing.unroll-pitch.workers.dev) &nbsp;·&nbsp;
+[**Pitch deck**](https://brief.unroll-pitch.workers.dev) &nbsp;·&nbsp;
+[**Try the app**](https://tap.unroll-pitch.workers.dev) &nbsp;·&nbsp;
+[**Model on Hugging Face**](https://huggingface.co/Antony-X/unroll-flower-painter)
 
-[Pitch deck](https://brief.unroll-pitch.workers.dev) · [Website](https://landing.unroll-pitch.workers.dev)
+<br>
+
+<a href="https://tap.unroll-pitch.workers.dev"><img src="docs/tap-demo.png" width="300" alt="The Unroll voting app on a phone: two watercolour sunflowers painted by our model under the question Which is better?"></a>
+
+<sub>The voting app: two paintings by our model, one tap. Open it on a phone or a laptop.</sub>
+
+</div>
+
+---
 
 ## How it works
 
