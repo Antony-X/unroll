@@ -16,11 +16,11 @@
 //   - It never sends text that reaches a screen. Names are made here from two word lists.
 //   - It can only name a pair that was shipped with this build, and judge each pair once per session.
 //   - It has a speed limit; so has its network address; new phones per address are limited too.
-//   - A session has a hard ceiling of phones and taps, and storage is written at most once a second, so a flood
-//     cannot use up the free plan's storage quota.
+//   - Sessions cap phones and taps. Tap events are batched; objective control answers are stored on acceptance.
 //   - Hidden check pairs: a phone that picks the broken painting is marked; its taps stay in the count and leave the scores.
 //   - Test taps go to a separate test Worker, never to this one.
 import { DurableObject } from "cloudflare:workers";
+import { Reputation } from "./reputation.js";
 import { PAIRS, PAIRS_VERSION } from "./pairs.gen.js";
 
 const LIMITS = {
@@ -39,7 +39,7 @@ const LIMITS = {
   stateRate: 3, stateBurst: 12,      // GET /api/state a second from one address
 };
 const RECENT = 40;
-const FLUSH_MS = 1000;      // storage is written at most once a second: at most 86,400 rows a day, whatever happens
+const FLUSH_MS = 1000;      // regular tap events share a batch write
 const BROADCAST_MS = 200;
 const PAIR_INDEX = new Map(PAIRS.map((p, i) => [p[0], i]));
 
@@ -164,6 +164,7 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.reputation = new Reputation(this.sql);
     this.sql.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS batches (id INTEGER PRIMARY KEY AUTOINCREMENT, session INTEGER NOT NULL, t REAL NOT NULL, body TEXT NOT NULL)");
     this.session = Number(this.meta("session") || 1);
@@ -177,7 +178,9 @@ export class Room extends DurableObject {
     this.castTimer = null;
     this.stateCache = { at: 0, text: "" };
     this.resetMemory();
-    this.replay();
+    const needsBackfill = this.meta("control_answers_v1") !== "1";
+    this.replay(needsBackfill);
+    if (needsBackfill) this.setMeta("control_answers_v1", "1");
     // "ping" is answered without waking this object, so idle phones cost nothing
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
@@ -208,7 +211,7 @@ export class Room extends DurableObject {
   }
 
   /** After a restart or a sleep: rebuild the counts from storage, in the order things happened. */
-  replay() {
+  replay(backfill) {
     for (const row of this.sql.exec("SELECT body FROM batches WHERE session = ? ORDER BY id", this.session)) {
       let entries;
       try { entries = JSON.parse(row.body); } catch (e) { continue; }
@@ -216,7 +219,7 @@ export class Room extends DurableObject {
         if (e[0] === "j") this.addDevice(e[1], e[2], e[3]);
         else if (e[0] === "t") {
           const dev = this.byN[e[2]], idx = PAIR_INDEX.get(e[3]);
-          if (dev && idx !== undefined && !dev.done.has(idx)) this.applyTap(dev, idx, e[4] ? 1 : 0, e[5], e[1]);
+          if (dev && idx !== undefined && !dev.done.has(idx)) this.applyTap(dev, idx, e[4] ? 1 : 0, e[5], e[1], backfill);
         }
       }
     }
@@ -235,7 +238,7 @@ export class Room extends DurableObject {
 
   addDevice(d, nameIdx, hueIdx) {
     const dev = {
-      d, n: this.byN.length, name: WORDS[nameIdx % WORDS.length] + " " + NAMES[Math.floor(nameIdx / WORDS.length) % NAMES.length],
+      profile: this.reputation.profile(d), d, n: this.byN.length, name: WORDS[nameIdx % WORDS.length] + " " + NAMES[Math.floor(nameIdx / WORDS.length) % NAMES.length],
       hue: HUES[hueIdx % HUES.length], taps: 0, done: new Map(), last: 0, checks: 0, fails: 0, flagged: false,
       bucket: { t: LIMITS.devBurst, at: 0 },
     };
@@ -276,12 +279,16 @@ export class Room extends DurableObject {
   }
 
   /** Count one accepted tap (live or replayed). */
-  applyTap(dev, idx, w, ms, t) {
+  applyTap(dev, idx, w, ms, t, recordControl = true) {
+    const good = PAIRS[idx][1];
+    if (recordControl && good !== null) {
+      this.reputation.record(dev.d, PAIRS[idx][0], w === good);
+      dev.profile = this.reputation.profile(dev.d);
+    }
     dev.done.set(idx, w);
     if (dev.taps === 0) this.people++;
     dev.taps++;
     dev.last = t;
-    const good = PAIRS[idx][1];
     if (good !== null) {
       if (dev.checks === 0) this.checked++;
       dev.checks++;
@@ -397,6 +404,10 @@ export class Room extends DurableObject {
       t: "snap", seq: this.seq, session: this.session, started: this.started, now, v: PAIRS_VERSION,
       real: this.total, sim: 0, per_sec: bins, median_ms: this.median(), devices, recent: this.recent,
       counts: this.countsObject(), ...this.numbers(),
+      calibration: {
+        observed_devices: this.byN.filter(d => d.profile.checks > 0).length,
+        review_devices: this.byN.filter(d => d.profile.review).length,
+      },
     };
     return snap;
   }

@@ -5,6 +5,7 @@
 {
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "unroll-tap",
+  "build": { "command": "python -c \"import runpy, sys; sys.path.insert(0, 'tap_app'); runpy.run_module('verify_gallery', run_name='__main__')\"", "watch_dir": ["worker", "public/data", "public/assets/pairs"] },
   "compatibility_date": "2026-11-04",
   "main": "worker/index.js",
   "workers_dev": true,

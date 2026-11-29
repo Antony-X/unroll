@@ -46,8 +46,10 @@ vote. The local server started without a key accepts lab-side calls only from pr
 (`http://127.0.0.1:<port>`, not through a proxy or tunnel) and answers 403 `local_only` to the rest; started with
 `UNROLL_SERVE_KEY` (or `--key`) it accepts them from anywhere with that key. The local server also refuses a `Host`
 header that does not name it (421) and API calls from other web pages (403 `cross_origin`); see
-[SDK.md, "Who can reach it"](SDK.md#who-can-reach-it). Hosted keys are stored only as SHA-256 hashes, in a Wrangler
-secret; they are made by hand with `api/keys.py`.
+[SDK.md, "Who can reach it"](SDK.md#who-can-reach-it). Operator-issued key hashes live in the Wrangler `API_KEYS` secret. Self-service key hashes live in
+Durable Object storage. On configured deployments, `GET /account` opens the authenticated key management form.
+Private-panel deployments require a verified voter for the vote page, next pair, vote submission and job media.
+[Registration and private voting](PILOTS.md)
 
 **JSON.** Request bodies are JSON with `Content-Type: application/json` and a `Content-Length` (curl sets both).
 Unknown fields are refused, so typos fail loudly. Times are ISO 8601 in UTC. Ids are strings: jobs `j_` plus 16

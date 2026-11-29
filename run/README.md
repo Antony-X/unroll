@@ -20,4 +20,4 @@ show is in [`pipeline/README.md`](../pipeline/README.md#the-peoples-round).
 - `rounds/demo/`: 12 paintings of our model (3 practice flowers) for the tap server quickstart.
 
 Judge slots are named `judge_a`, `judge_b` and `audit` here; the archive does not record which models filled them.
-The full image sets, model sketches, raw judge replies and raw taps are outside this archive.
+The [recovered run files and release assets](data/) include the starter input, de-identified vote records, intermediate adapters, rendered attempts, judge-input images and reply files.

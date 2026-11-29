@@ -64,7 +64,9 @@ read, delete jobs) only from this computer; phones on the Wi-Fi can vote but can
 `UNROLL_SERVE_KEY` to allow lab calls from elsewhere ([details](docs/SDK.md#who-can-reach-it)).
 
 With an API key (`UNROLL_API_KEY`), the same code uses the hosted API at `https://api.unroll-pitch.workers.dev`, and
-its vote links work for anyone on the internet. Keys are issued by hand by the team.
+the public demo accepts voters with the job link. The repository also supports self-service lab keys and
+invitation-only voter deployments through Cloudflare Access. These modes require operator configuration.
+[Set up registration and private panels](docs/PILOTS.md)
 
 What is real today: the SDK, the local server and the hosted API work, and are tested end to end. Votes come from
 whoever opens the vote link. The planned source of raters, ad slots in mobile games, is not live, and there are no
@@ -90,6 +92,18 @@ python examples/client_quickstart.py http://127.0.0.1:8790
 ```
 
 Run the client’s end-to-end tests with `python -m unittest tests.test_client_e2e -v`. See the [training notes](pipeline/README.md) for the original run’s setup and inputs.
+
+## Research evidence
+
+The recovered HackDays archive includes the 282 starter sketches, de-identified training and blind votes,
+intermediate adapters, rendered paintings and judge records. Six sketches exceeded the token limit, leaving
+276 for training. One person supplied the human round. They preferred its model on 9 of 14 blind dev choices
+with one skip. On the held-out flowers, judge A preferred the preceding model 10 to 6.
+[Inspect the records and reproduce the counts](run/data/) · [Download the artifacts](https://github.com/Antony-X/unroll/releases/tag/hackdays-run-v1)
+
+A separate benchmark uses preference rankings from 5,000 public survey respondents to measure how panel size
+and audience selection affect preference estimates. A pilot report measures actual vote arrival, participation
+and completion by recruited cohort. [Benchmark and results](research/) · [Pilot protocol](docs/PILOTS.md)
 
 ## What's next
 

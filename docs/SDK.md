@@ -25,8 +25,7 @@ The HTTP API underneath is documented in [API.md](API.md).
   in a classroom. No pool of raters comes with it.
 - **Not live:** the plan is to show pairs inside ad slots of mobile games, so that players become the raters. That
   network does not exist yet. There are no customers yet.
-- **Keys:** the hosted API needs an API key. Keys are made by hand by the Unroll team (`api/keys.py`); there is no
-  sign-up page. The local server needs no key for programs on its own computer; see
+- **Keys:** the hosted API needs an API key. On deployments with self-service registration, sign in at `/account` to create, rotate or revoke a key. The operator can also issue keys with `api/keys.py`. [Pilot setup](PILOTS.md) The local server needs no key for programs on its own computer; see
   [Who can reach it](#who-can-reach-it).
 
 ## Install

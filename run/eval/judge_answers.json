@@ -1,5 +1,5 @@
 {
- "about": "Per comparison file in this folder: for each judge slot, [flowers it ranked, flowers]. Counted from the raw judge replies of the run, which are not in this archive. A slot that ranked no flower has every comparison counted as a tie in the compare file (see compare() in pipeline/night.py).",
+ "about": "Per comparison file in this folder: for each judge slot, [flowers it ranked, flowers]. Counted from the raw judge replies of the run, now available in the research release (run/data/README.md). A slot that ranked no flower has every comparison counted as a tie in the compare file (see compare() in pipeline/night.py).",
  "files": {
   "compare_dev_people": {
    "judge_a": [

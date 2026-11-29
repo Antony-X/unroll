@@ -14,6 +14,9 @@
 // A job belongs to the key that made it; another key gets 404 for it. Limits: request rate per network address
 // and per key (Workers rate limiting), body and file sizes, pairs per job, live jobs per key, and jobs expire
 // (7 days unless set shorter): an alarm deletes everything of the job then.
+import { person } from "./access.js";
+import { directory, keyPattern, manageKey } from "./registration.js";
+export { KeyDirectory } from "./registration.js";
 import { DurableObject } from "cloudflare:workers";
 import VOTE_PAGE_RAW from "../../unroll/static/vote.html";
 import { summarize } from "./stats.js";
@@ -301,8 +304,21 @@ async function authenticate(request, env) {
   if (!m) throw new Problem(401, "unauthorized", "send the key as: Authorization: Bearer <key>");
   const digest = hex(await sha256(m[1]));
   const hit = apiKeys(env).find((k) => sameText(k.sha256, digest));
-  if (!hit) throw new Problem(401, "unauthorized", "unknown API key");
-  return { owner: digest, name: String(hit.name || "") };
+  if (hit) return { owner: digest, name: String(hit.name || "") };
+  const registered = keyPattern.exec(m[1]);
+  if (registered) {
+    const owner = await directory(env, registered[1]).lookup(digest);
+    if (owner) return { owner, name: "" };
+  }
+  throw new Problem(401, "unauthorized", "unknown API key");
+}
+
+const digestOf = async (value) => hex(await sha256(value));
+
+async function requirePerson(request, env, audience) {
+  const sub = await person(request, env.ACCESS_ISSUER, audience);
+  if (!sub) throw new Problem(403, "access_required", "sign in through the configured Cloudflare Access application");
+  return sub;
 }
 
 const jobStub = (env, id) => env.JOBS.get(env.JOBS.idFromName(id));
@@ -328,15 +344,30 @@ async function route(request, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method === "HEAD" ? "GET" : request.method;
 
-  if (method === "GET" && path === "/") return new Response(INFO_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
+  if (method === "GET" && path === "/") return new Response(env.REGISTRATION_AUD ? INFO_PAGE.replace("</main>", '<p><a href="/account">Manage your API key</a></p></main>') : INFO_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
   if (method === "GET" && path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   if (method === "GET" && path === "/favicon.ico") return new Response(null, { status: 204 });
-  if (method === "GET" && /^\/v\/[^/]+$/.test(path)) return votePage();
-  if (!path.startsWith("/v1/")) throw new Problem(404, "not_found", `no route ${method} ${path}. The API lives under /v1 (${DOCS}); vote pages are at /v/<job id>`);
+  const voterPage = method === "GET" && /^\/v\/[^/]+$/.test(path);
+  if (!path.startsWith("/v1/") && !voterPage && path !== "/account") throw new Problem(404, "not_found", `no route ${method} ${path}. The API lives under /v1 (${DOCS}); vote pages are at /v/<job id>`);
 
   const ip = ipKey(request.headers.get("CF-Connecting-IP") || "");
   if (env.IP_LIMIT && !(await env.IP_LIMIT.limit({ key: ip })).success) {
     throw new Problem(429, "rate_limited", "too many requests from this network address; wait a minute", {}, { "Retry-After": "60" });
+  }
+  if (path === "/account") {
+    if (!env.REGISTRATION_AUD) throw new Problem(404, "not_found", "self-service registration is disabled");
+    const sub = await requirePerson(request, env, env.REGISTRATION_AUD);
+    const owner = "user:" + await digestOf(JSON.stringify([env.ACCESS_ISSUER, sub]));
+    return manageKey(request, env, owner, digestOf);
+  }
+  const privatePanel = env.VOTER_MODE && env.VOTER_MODE !== "public";
+  const panelPerson = async () => {
+    if (env.VOTER_MODE !== "private") throw new Problem(503, "configuration_error", "unknown voter mode");
+    return requirePerson(request, env, env.VOTER_AUD);
+  };
+  if (voterPage) {
+    if (privatePanel) await panelPerson();
+    return votePage();
   }
   const auth = await authenticate(request, env);
   if (auth && env.KEY_LIMIT && !(await env.KEY_LIMIT.limit({ key: auth.owner })).success) {
@@ -372,6 +403,7 @@ async function route(request, env) {
   if (tail.length === 2 && tail[0] === "media") {
     if (method !== "GET") throw new Problem(405, "method_not_allowed", `${method} is not allowed here; use GET`);
     if (!MEDIA_ID_RE.test(tail[1])) throw new Problem(404, "not_found", `No file '${tail[1]}' in job ${id}.`);
+    if (privatePanel) await panelPerson();
     return toJob(env, id, "media", request, url, auth, { "X-Unroll-Media": tail[1] });
   }
   const key = `${method} ${tail.join("/")}`;
@@ -392,7 +424,12 @@ async function route(request, env) {
     if (!probe.ok) return probe;
     return new Response(null, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });
   }
-  const res = await toJob(env, id, op, request, url, auth);
+  const extra = {};
+  if (privatePanel && (op === "next" || op === "vote")) {
+    const sub = await panelPerson();
+    extra["X-Unroll-Rater"] = await digestOf(JSON.stringify([env.ACCESS_ISSUER, id, sub]));
+  }
+  const res = await toJob(env, id, op, request, url, auth, extra);
   if (op === "delete" && res.ok) await accountStub(env, auth.owner).forget(id);
   return res;
 }
@@ -540,7 +577,7 @@ export class Job extends DurableObject {
     return {
       id: j.id, ask: j.ask, status: m.pairs.length && done === m.pairs.length ? "complete" : "open",
       votes_per_pair: j.votes_per_pair, pairs_total: m.pairs.length, pairs_complete: done, votes, skips,
-      created_at: iso(j.created), expires_at: iso(j.expires), vote_url: `${origin}/v/${j.id}`, metadata: j.metadata,
+      created_at: iso(j.created), expires_at: iso(j.expires), vote_url: `${this.env.VOTER_MODE === "private" && this.env.VOTER_ORIGIN || origin}/v/${j.id}`, metadata: j.metadata,
     };
   }
 
@@ -560,6 +597,9 @@ export class Job extends DurableObject {
     }
     const media = this.mediaKinds();
     const checked = pairs.map((p, i) => checkPair(p, `${where}[${i}]`, media));
+    if (this.env.VOTER_MODE === "private" && checked.some(p => p.a.url || p.b.url)) {
+      throw new Problem(400, "invalid_request", "private panels require text or media uploaded to this job");
+    }
     const existing = new Map(this.sql.exec("SELECT id, a, b, metadata FROM pairs").toArray().map((r) => [r.id, r]));
     const seen = new Set();
     const fresh = [];
@@ -607,7 +647,7 @@ export class Job extends DurableObject {
       if (op === "create") return await this.create(request, id, owner, origin);
       const m = this.live(id);
       switch (op) {
-        case "next": return this.next(m, url, origin);
+        case "next": return this.next(m, url, origin, request.headers.get("X-Unroll-Rater"));
         case "vote": return await this.vote(m, request);
         case "media": return this.media(m, request.headers.get("X-Unroll-Media"));
       }
@@ -708,7 +748,7 @@ export class Job extends DurableObject {
   media(m, mid) {
     const row = this.sql.exec("SELECT mime, data FROM media WHERE id = ?", mid || "").toArray()[0];
     if (!row) throw new Problem(404, "not_found", `No file '${mid}' in job ${m.job.id}.`);
-    return new Response(row.data, { headers: { "Content-Type": row.mime, "Cache-Control": "private, max-age=3600", "Content-Security-Policy": "default-src 'none'; sandbox" } });
+    return new Response(row.data, { headers: { "Content-Type": row.mime, "Cache-Control": this.env.VOTER_MODE === "private" ? "private, no-store" : "private, max-age=3600", "Content-Security-Policy": "default-src 'none'; sandbox" } });
   }
 
   results(m) {
@@ -785,8 +825,8 @@ export class Job extends DurableObject {
     for (const w of waiters) w();
   }
 
-  next(m, url, origin) {
-    const rater = url.searchParams.get("rater") || "";
+  next(m, url, origin, verifiedRater) {
+    const rater = verifiedRater || url.searchParams.get("rater") || "";
     if (!RATER_RE.test(rater)) throw new Problem(400, "invalid_request", "rater: 1 to 64 characters from A-Z a-z 0-9 _ . : -");
     const j = m.job, target = j.votes_per_pair;
     const mine = new Set(this.sql.exec("SELECT pair FROM votes WHERE rater = ?", rater).toArray().map((r) => r.pair));
@@ -818,7 +858,8 @@ export class Job extends DurableObject {
     if (!isObject(body)) throw new Problem(400, "invalid_request", "the body must be a JSON object");
     const bad = Object.keys(body).filter((k) => !["pair_id", "choice", "rater", "ms", "first"].includes(k)).sort()[0];
     if (bad !== undefined) throw new Problem(400, "invalid_request", `unknown field '${bad}' (allowed: pair_id, choice, rater, ms, first)`);
-    const { pair_id: pid, choice, rater } = body;
+    const { pair_id: pid, choice } = body;
+    const rater = request.headers.get("X-Unroll-Rater") || body.rater;
     if (!["a", "b", "skip"].includes(choice)) throw new Problem(400, "invalid_request", 'choice: "a", "b" or "skip"');
     if (typeof rater !== "string" || !RATER_RE.test(rater)) throw new Problem(400, "invalid_request", "rater: 1 to 64 characters from A-Z a-z 0-9 _ . : -");
     const ms = body.ms === undefined || body.ms === null ? null : body.ms;

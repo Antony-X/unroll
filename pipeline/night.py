@@ -13,13 +13,14 @@ Stages:
   final       test sheets for every accepted checkpoint, manifest (<run>/run_assets/).
 Every deviation from the plan is written to decisions.md.
 """
-import json, math, os, random, re, shutil, subprocess, sys, time, zlib
+import hashlib, json, math, os, random, re, shutil, subprocess, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
+from tempfile import mkdtemp
 
 from common import NIGHT, code_gate, load_split as _load_split
-from judge import consensus, rank_group
+from judge import RUBRIC, complete_ballots, consensus, rank_group
 from render import render_many
 
 PY = sys.executable
@@ -152,17 +153,31 @@ def judge_groups(groups, workdir, judges=("judge_a", "judge_a", "judge_b"), work
     def one(g):
         gid, subject, items = g
         cache = workdir / gid / "result.json"
+        keys = [k for k, _ in items]
+        # Pair identifiers can survive regeneration. Bind the cache to the paintings and the judging protocol.
+        fingerprints = [hashlib.sha256(Path(image).read_bytes()).hexdigest() for _, image in items]
+        commands = [os.getenv("UNROLL_JUDGE_" + slot.upper().removeprefix("JUDGE_"), "") for slot in judges]
+        signature = hashlib.sha256(json.dumps([keys, fingerprints, subject, judges, commands, RUBRIC]).encode()).hexdigest()
         if cache.exists():
-            return gid, json.loads(cache.read_text(encoding="utf-8"))
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            if saved.get("signature") == signature and complete_ballots(saved.get("raw"), judges, len(items)):
+                return gid, saved
         if not items:
             return gid, {"cons": {}, "raw": None, "keys": []}
         seed = zlib.crc32((workdir.name + "/" + gid).encode()) % 100000
-        res = rank_group(subject, [p for _, p in items], judges=judges, seed=seed, workdir=workdir / gid)
+        # Keep each attempt's replies for audit and resume completed groups after an outage.
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        attempt = Path(mkdtemp(prefix="attempt-", dir=cache.parent))
+        res = rank_group(subject, [p for _, p in items], judges=judges, seed=seed, workdir=attempt)
+        if not complete_ballots(res, judges, len(items)):
+            raise RuntimeError(f"Incomplete judge panel for {gid}. Review replies in {attempt}, restore the "
+                               "scheduled judges and resume the run.")
         cons = consensus(res, len(items))
         out = {"cons": {items[i][0]: cons[i] for i in range(len(items))}, "raw": res,
-               "keys": [k for k, _ in items]}
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(out), encoding="utf-8")
+               "keys": keys, "signature": signature}
+        temporary = attempt / "result.json"
+        temporary.write_text(json.dumps(out), encoding="utf-8")
+        temporary.replace(cache)
         return gid, out
 
     with ThreadPoolExecutor(workers) as ex:
@@ -307,13 +322,8 @@ def starter_by_subject():
     return out
 
 
-JUDGE_A_ONLY_BAR = 1.5
-JUDGE_B_MISSING = []          # prompt ids judged without Judge B in the last select() call (contingency rule used)
-
-
 def select(rows, judged, prompts, rng, r):
     """selection rules. Returns (rft_winners, fresh_pairs, teacher_pairs)."""
-    JUDGE_B_MISSING.clear()
     winners, fresh, teacher = [], [], []
     starters = starter_by_subject()
     for it in prompts:
@@ -324,17 +334,8 @@ def select(rows, judged, prompts, rng, r):
         # excluded (no end token, so appending one would misrepresent them)
         fails = [k for k in keys if not rows[k]["valid"] and rows[k]["finished"] and rows[k]["code"].strip()]
 
-        # Contingency (added 04:06 after the Judge B outage, used only for a group where Judge B gave no ranking): Judge A
-        # alone decides: Judge A avg <= JUDGE_A_ONLY_BAR for a good painting, gap >= 4 for a valid rejected. On round 1
-        # (Judge A-only vs repaired rankings) bar 1.5 gave 30 winners, 25 shared with the 35 chosen with Judge B.
-        no_judge_b = bool(cons) and all(cons[k]["judge_b"] is None for k in cons)
-        if no_judge_b:
-            JUDGE_B_MISSING.append(it["id"])
-
         def good(k, cx, ne):
             c = cons[k]
-            if no_judge_b:
-                return c["judge_a"] is not None and c["judge_a"] <= min(cx, JUDGE_A_ONLY_BAR) and c["flower"] is True
             return (c["judge_a"] is not None and c["judge_a"] <= cx and c["judge_b"] is not None and c["judge_b"] <= ne
                     and c["flower"] is True)
 
@@ -355,10 +356,7 @@ def select(rows, judged, prompts, rng, r):
                         continue
                     if rows[l_]["valid"]:
                         cw, cl = cons[w_], cons[l_]
-                        if no_judge_b:
-                            if not cl["judge_a"] - cw["judge_a"] >= 4:
-                                continue
-                        elif not (cl["judge_a"] - cw["judge_a"] >= 4 and cl["judge_b"] - cw["judge_b"] >= 4):
+                        if not (cl["judge_a"] - cw["judge_a"] >= 4 and cl["judge_b"] - cw["judge_b"] >= 4):
                             continue
                         if rows[w_]["n_tokens"] > 1.5 * max(1, rows[l_]["n_tokens"]):
                             continue
@@ -395,9 +393,6 @@ def stage_round(st, r):
     judged = judge_groups(groups, rd / "judge")
     rng = random.Random(r)
     winners, fresh, teacher = select(rows, judged, prompts, rng, r)
-    if JUDGE_B_MISSING:
-        decide(f"round {r}: Judge B gave no ranking for {len(JUDGE_B_MISSING)} of {len(prompts)} prompts "
-               f"({', '.join(JUDGE_B_MISSING[:6])}...); Judge A-only contingency rule used for those (Judge A avg <= {JUDGE_A_ONLY_BAR}).")
     replay_pool = [p for rr in range(1, r) for p in read_jsonl(WORK / "rounds" / f"round_{rr:02d}" / "pairs_fresh.jsonl")]
     n_side = max(1, round(len(fresh) / 3))                   # 60% fresh / 20% teacher / 20% replay
     rng.shuffle(teacher)

@@ -1,0 +1,135 @@
+{
+  "seed": 2026,
+  "people": 5000,
+  "pairs": 45,
+  "draws_per_cell": 1000,
+  "split": {
+    "east": {
+      "reference": 1724,
+      "pool": 1724
+    },
+    "west": {
+      "reference": 776,
+      "pool": 776
+    }
+  },
+  "numpy_version": "2.3.5",
+  "source_sha256": {
+    "sushi3a.5000.10.order": "c56da325c0f58f9a38bafc650ed699b48dd2fb9f6ad64ba61ffc288d1ae4cc24",
+    "sushi3.udata": "592d345613b6fbc1d7d126775eb5fb5628619e855c292166250f09651716eca2"
+  },
+  "results": {
+    "east_panel_east_reference_n1": {
+      "mean_absolute_error": 0.42194,
+      "draw_p05_p95": [
+        0.35543,
+        0.53805
+      ]
+    },
+    "east_panel_west_reference_n1": {
+      "mean_absolute_error": 0.42835,
+      "draw_p05_p95": [
+        0.36655,
+        0.5335
+      ]
+    },
+    "east_panel_east_reference_n5": {
+      "mean_absolute_error": 0.16686,
+      "draw_p05_p95": [
+        0.12169,
+        0.22047
+      ]
+    },
+    "east_panel_west_reference_n5": {
+      "mean_absolute_error": 0.17075,
+      "draw_p05_p95": [
+        0.12515,
+        0.22415
+      ]
+    },
+    "east_panel_east_reference_n25": {
+      "mean_absolute_error": 0.07325,
+      "draw_p05_p95": [
+        0.05277,
+        0.09858
+      ]
+    },
+    "east_panel_west_reference_n25": {
+      "mean_absolute_error": 0.08042,
+      "draw_p05_p95": [
+        0.0577,
+        0.10714
+      ]
+    },
+    "east_panel_east_reference_n100": {
+      "mean_absolute_error": 0.03743,
+      "draw_p05_p95": [
+        0.027,
+        0.05016
+      ]
+    },
+    "east_panel_west_reference_n100": {
+      "mean_absolute_error": 0.04847,
+      "draw_p05_p95": [
+        0.03587,
+        0.06342
+      ]
+    },
+    "west_panel_east_reference_n1": {
+      "mean_absolute_error": 0.43097,
+      "draw_p05_p95": [
+        0.3623,
+        0.54181
+      ]
+    },
+    "west_panel_west_reference_n1": {
+      "mean_absolute_error": 0.43361,
+      "draw_p05_p95": [
+        0.36919,
+        0.53674
+      ]
+    },
+    "west_panel_east_reference_n5": {
+      "mean_absolute_error": 0.17257,
+      "draw_p05_p95": [
+        0.12529,
+        0.23432
+      ]
+    },
+    "west_panel_west_reference_n5": {
+      "mean_absolute_error": 0.17046,
+      "draw_p05_p95": [
+        0.12645,
+        0.2294
+      ]
+    },
+    "west_panel_east_reference_n25": {
+      "mean_absolute_error": 0.08081,
+      "draw_p05_p95": [
+        0.05623,
+        0.11096
+      ]
+    },
+    "west_panel_west_reference_n25": {
+      "mean_absolute_error": 0.07561,
+      "draw_p05_p95": [
+        0.0552,
+        0.10372
+      ]
+    },
+    "west_panel_east_reference_n100": {
+      "mean_absolute_error": 0.04851,
+      "draw_p05_p95": [
+        0.03417,
+        0.06515
+      ]
+    },
+    "west_panel_west_reference_n100": {
+      "mean_absolute_error": 0.03862,
+      "draw_p05_p95": [
+        0.02757,
+        0.05258
+      ]
+    }
+  }
+}

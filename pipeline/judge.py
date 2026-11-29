@@ -19,7 +19,6 @@ people_round.py); AI judges stand in when no crowd is online.
 import json, os, random, re, shlex, subprocess, time
 from pathlib import Path
 
-from PIL import Image
 
 RUBRIC = """You are judging watercolour paintings of {subject}. Each one was painted by a computer program, but judge
 only what you SEE. Rank ALL {n} paintings from best (first) to worst (last). Criteria, in this order:
@@ -34,6 +33,7 @@ Reply with JSON only, no other text:
 
 
 def _jpeg(src, dst, size=512):
+    from PIL import Image
     Image.open(src).convert("RGB").resize((size, size), Image.LANCZOS).save(dst, quality=88)
 
 
@@ -45,12 +45,38 @@ def _parse(text, n):
         d = json.loads(m.group(0))
     except json.JSONDecodeError:
         return None
-    labels = [f"P{i + 1}" for i in range(n)]
-    rk = [x for x in d.get("ranking", []) if x in labels]
-    if len(rk) != n or len(set(rk)) != n:
+    labels = {f"P{i + 1}" for i in range(n)}
+    if not isinstance(d, dict):
         return None
-    ok = d.get("flower_ok", {}) or {}
-    return rk, {l: bool(ok.get(l, True)) for l in labels}
+    ranking, ok = d.get("ranking"), d.get("flower_ok")
+    if not isinstance(ranking, list) or not all(isinstance(x, str) for x in ranking):
+        return None
+    if len(ranking) != n or set(ranking) != labels:
+        return None
+    if not isinstance(ok, dict) or set(ok) != labels or any(type(v) is not bool for v in ok.values()):
+        return None
+    return ranking, ok
+
+
+def complete_ballots(raw, judges, n):
+    """Require every scheduled ballot, including repeated orders and any requested audit."""
+    if not isinstance(raw, dict) or raw.get("judges") != list(judges):
+        return False
+    ranks, flags = raw.get("ranks"), raw.get("flower_ok")
+    if not all(isinstance(x, list) and len(x) == len(judges) for x in (ranks, flags)):
+        return False
+    ids = {str(i) for i in range(n)}
+    for rank, flag in zip(ranks, flags):
+        if not isinstance(rank, dict) or not isinstance(flag, dict):
+            return False
+        if set(map(str, rank)) != ids or set(map(str, flag)) != ids:
+            return False
+        if any(type(v) is not int for v in rank.values()) or set(rank.values()) != set(range(1, n + 1)):
+            return False
+        if any(type(v) is not bool for v in flag.values()):
+            return False
+    return True
+
 
 
 def _ask_command(slot, prompt, images, timeout=600):
@@ -61,6 +87,7 @@ def _ask_command(slot, prompt, images, timeout=600):
         raise RuntimeError(f"no judge configured: set {var} to a command (see the top of judge.py)")
     r = subprocess.run(shlex.split(cmd, posix=os.name != "nt") + [str(im) for im in images], input=prompt,
                        capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+    r.check_returncode()
     return r.stdout
 
 

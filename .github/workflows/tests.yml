@@ -45,9 +45,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install Worker dependencies
+        working-directory: api
+        run: npm ci
+      - name: Exercise key registration, private voting and calibration on workerd
+        working-directory: api
+        run: node --test test/*.test.mjs
+      - name: Verify reviewed gallery
+        run: python tap_app/verify_gallery.py
+      - name: Verify research records
+        run: python pipeline/verify_evidence.py
       - name: Bundle the Worker without deploying it
         working-directory: api
         run: npx -y wrangler@4 deploy --dry-run --outdir dist
+
+      - name: Bundle the gallery Worker without deploying it
+        working-directory: tap_app
+        run: npx -y wrangler@4 deploy --dry-run --outdir "$RUNNER_TEMP/tap-dist"
 
   hosted:
     # Runs the API contract against https://api.unroll-pitch.workers.dev when the repository has an UNROLL_API_KEY

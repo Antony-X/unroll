@@ -1,5 +1,6 @@
 // Unroll hosted API: https://api.unroll-pitch.workers.dev  (the Worker is named "api" on the account whose
 // workers.dev subdomain is "unroll-pitch").
+//   install: npm ci in api/
 //   local:   python api/keys.py dev-vars     (once: a made-up key for local use, in api/.dev.vars, git-ignored)
 //            npx wrangler@4 dev --port 8801 --ip 127.0.0.1
 //   deploy:  npx wrangler@4 deploy            then  python api/keys.py push   (the hashed key list, as a secret)
@@ -15,10 +16,12 @@
   "durable_objects": {
     "bindings": [
       { "name": "JOBS", "class_name": "Job" },
-      { "name": "ACCOUNTS", "class_name": "Account" }
+      { "name": "ACCOUNTS", "class_name": "Account" },
+      { "name": "KEY_DIRECTORY", "class_name": "KeyDirectory" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Job", "Account"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Job", "Account"] },
+                 { "tag": "v2", "new_sqlite_classes": ["KeyDirectory"] }],
   "ratelimits": [
     { "name": "IP_LIMIT", "namespace_id": "8801", "simple": { "limit": 1500, "period": 60 } },
     { "name": "KEY_LIMIT", "namespace_id": "8802", "simple": { "limit": 1200, "period": 60 } }

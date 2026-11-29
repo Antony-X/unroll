@@ -72,17 +72,23 @@ So the people's round shows the loop working end to end on real taps, with one r
 taps made the model better: the blind gate is one person and small, and the held-out AI comparison points the other
 way. Telling those apart needs more raters and more flowers.
 
-## Not included
+## Reproducing and extending the run
 
-The model weights and checkpoints (the final adapter is on
-[Hugging Face](https://huggingface.co/Antony-X/unroll-flower-painter)), the 276 example sketches for the first
-training stage, the rendered images of every try, the raw judge replies and the taps.
+The starter input, de-identified taps, verifier, eight intermediate adapters, renders and individual judge records
+are available in the [research archive](../run/data/). The archive describes the fields removed for privacy and
+the scope of the export. Run `python pipeline/verify_evidence.py` to recompute the blind result.
+
+New runs require a complete ranking and explicit boolean flower checks from every scheduled ballot, including
+judge B and any requested audit. If retries run out, the group fails before winners are selected or a checkpoint
+can be accepted. Fix the judge command and resume. Complete groups are reused and incomplete groups are retried.
+Each attempt's replies are kept separately. Configure distinct models for the two regular slots.
+The published overnight decisions used the historical fallback described above.
 
 ## Running it
 
 From the repository root, `python pipeline/report.py` rebuilds the report from the archived records.
 
-For a fresh training run, set `UNROLL_RUN_DIR` to a separate folder and copy in `run/prompts/`. The checked-in `run/`
+For a fresh training run, set `UNROLL_RUN_DIR` to a separate folder and copy in `run/prompts/` and `run/data/sft_starter.jsonl` at the same relative paths. The checked-in `run/`
 contains archive state for checkpoints stored elsewhere. The orchestrator needs a CUDA GPU, the packages in
 `requirements.txt`, Microsoft Edge for rendering, the Qwen base model in the Hugging Face cache, configured judge
 commands, and example sketches in `<run>/data/sft_starter.jsonl` (rows `{"subject", "code", "teacher", "id"}`).

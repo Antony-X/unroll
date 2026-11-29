@@ -7,9 +7,15 @@ instead (see [the people's round](../pipeline/README.md#the-peoples-round)).
 
 - `worker/index.js`: one Cloudflare Worker plus one Durable Object (SQLite). Phones send taps over a WebSocket (a plain
   POST as fallback). Names are made on the server from word lists, so nothing a phone sends can reach a screen.
-  Speed limits per phone and per address, a ceiling per session, and storage writes at most once a second.
+  Speed limits per phone and per address, a ceiling per session, and batched writes for the tap log.
 - Hidden check pairs: some pairs are a painting against a broken try. A phone that picks the broken one keeps its
   taps in the count, but they leave the scores.
+- Persistent calibration stores the first outcome for each browser and distinct check pair. Returning devices retain
+  this evidence across sessions and restarts. On upgrade, accepted checks in the active session are backfilled.
+  `GET /api/state` includes `calibration.observed_devices` and `calibration.review_devices` for devices registered
+  in this session. Review is a diagnostic signal separate from the existing session score filter. [Pilot protocol](../docs/PILOTS.md)
+- The build verifies the catalog and hashes of all 80 reviewed images before publishing. Run `python verify_gallery.py`
+  in this folder for the same check.
 - `worker/pairs.gen.js`: the pair set of this build. `public/`: the page, built for local use.
 
 ```bash
