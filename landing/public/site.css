@@ -29,23 +29,12 @@ a:hover { color: var(--blue); }
 .shell { width: min(86rem, 92%); margin-inline: auto; }
 .skip { position: absolute; top: -5em; z-index: 2; padding: .65em; background: white; }
 .skip:focus { top: 0; }
-.mast, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.mast { min-height: 4.8rem; border-bottom: 1px solid var(--rule); }
-.brand { display: inline-flex; }
-.brand svg { width: 7rem; fill: none; stroke: var(--ink); stroke-width: 8.5; stroke-linecap: round; }
-.brand circle { fill: var(--blue); stroke: none; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 nav { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(.9rem, 3vw, 2.4rem); }
 nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .91rem; text-decoration: none; }
 nav a:hover, nav a:focus-visible { text-decoration: underline; }
 h1, h2 { font-family: Gloock, Georgia, serif; font-weight: 400; line-height: 1.06; }
-h1 { font-size: clamp(3.3rem, 5.6vw, 6rem); letter-spacing: -.048em; text-wrap: balance; }
-h1 span { display: block; margin-top: .22em; font-size: .66em; line-height: 1.25; letter-spacing: -.03em; }
 h2 { font-size: clamp(2.1rem, 3.35vw, 3.55rem); letter-spacing: -.035em; text-wrap: balance; }
-.hero { display: grid; grid-template-columns: .94fr 1.06fr; align-items: center; gap: clamp(2rem, 4.5vw, 5rem); padding-block: clamp(2.5rem, 5.5vw, 5.6rem); }
-.intro > p { max-width: 39ch; margin-block: 1.65rem 1.85rem; color: var(--muted); font-size: clamp(1.03rem, 1.35vw, 1.24rem); }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.6rem; }
-.button { display: inline-flex; gap: 1.4rem; align-items: center; padding: .8rem 1.2rem; font-weight: 600; background: var(--blue); color: white; text-decoration: none; }
-.button:hover { background: var(--deep); color: white; }
 .plain { font-weight: 580; }
 .print-wall { display: grid; place-items: center; padding: clamp(2.4rem, 4.7vw, 4.6rem) clamp(1.4rem, 3.3vw, 4rem); background: #9097da url("assets/salon-1787-1600.webp") center / cover; }
 .ballot { width: 100%; max-width: 28rem; padding: clamp(1rem, 1.8vw, 1.65rem); background: #fffef9; box-shadow: 0 5px 22px #17184532; }
@@ -106,9 +95,6 @@ select { max-width: 9rem; font: 500 .82rem Geist, sans-serif; padding: .35rem .1
 footer { border-top: 1px solid var(--ink); padding-block: 1rem 1.6rem; }
 footer b { font-size: 1.2rem; }
 @media (max-width: 52rem) {
-  .hero { grid-template-columns: 1fr; gap: 2rem; }
-  h1 { max-width: 14ch; }
-  .intro > p { max-width: 57ch; margin-block: 1.1rem 1.4rem; }
   .print-wall { background-image: url("assets/salon-1787-900sq.webp"); padding: 2rem; }
   .process-intro, .study-head { grid-template-columns: 1fr; gap: .85rem; }
   .walkthrough, .study, .audience { gap: 1.6rem 4%; }
@@ -116,12 +102,8 @@ footer b { font-size: 1.2rem; }
 }
 @media (max-width: 38rem) {
   .shell { width: 90%; }
-  .mast { min-height: 3.8rem; }
-  .brand svg { width: 5rem; }
   nav { gap: .8rem; }
   nav a { font-size: .83rem; }
-  h1 { font-size: clamp(2.7rem, 11vw, 4rem); }
-  .hero { padding-block: 2rem; gap: 1.7rem; }
   .print-wall { padding: 1.35rem .9rem; }
   .walkthrough, .study, .audience { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
   .audience-copy { grid-row: 1; }
